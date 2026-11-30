@@ -22,7 +22,8 @@
 <script>
 'use strict';
 const {$,el,download,copy,num,plot,live}=Lab,ALL=window.PHYSIONET;
-let db,W=[],res=null,csv='',head='',file='',run=0;
+// With 'Random each time', last is the segment that the previous Get segments picked.
+let last=0,db,W=[],res=null,csv='',head='',file='',run=0;
 const opt=(v,t)=>el('option',{value:v,textContent:t}),fill=(id,o)=>$(id).replaceChildren(...o);
 const clock=s=>{const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=(s%60).toFixed(1).padStart(4,'0');return (h?h+':'+String(m).padStart(2,'0'):m)+':'+x};
 const at=w=>w.start/PN.fsOf(db,w.rec),covers=w=>w.cover==='full'?'whole segment':w.cover==='beat'?'beat at the center':w.dur.toFixed(1)+' s of it';
@@ -34,19 +35,20 @@ function pickDb(){db=ALL[+$('db').value];
 function pickLabel(){const keep=$('rec').value,recs=[...new Set((db.labels.find(l=>l[0]===$('label').value)||[0,[]])[1].map(x=>x[0]))];
  fill('rec',[opt('','All records'),...recs.map(r=>opt(r,db.records[r][0]))]);if(recs.includes(+keep)&&keep!=='')$('rec').value=keep;pickSegs()}
 function pickSegs(){const len=+$('len').value;W=len>=.1&&len<=300?PN.windows(db,$('label').value,len):[];const r=$('rec').value;if(r!=='')W=W.filter(w=>w.rec===+r);
- fill('seg',W.map((w,i)=>opt(i,`${db.records[w.rec][0].split('/').pop()}, ${clock(at(w))}`+(w.cover==='part'?` (label ${w.dur.toFixed(1)} s)`:''))));
+ const rnd=$('seg').value==='r';last=0;fill('seg',(W.length>1?[opt('r','Random each time')]:[]).concat(W.map((w,i)=>opt(i,`${db.records[w.rec][0].split('/').pop()}, ${clock(at(w))}`+(w.cover==='part'?` (label ${w.dur.toFixed(1)} s)`:'')))));if(W.length)$('seg').value=rnd&&W.length>1?'r':0;
  $('get').disabled=!W.length;for(const b of ['prev','next','rand'])$(b).disabled=W.length<2;
  $('err').textContent=W.length?'':len>=.1&&len<=300?'No recording with this label is that long. Choose a shorter length.':'Length must be from 0.1 to 300 s.';pickSigs()}
-function pickSigs(){const w=W[+$('seg').value];if(!w)return;const old=new Set(chosen()),L=PN.signals(db,w.rec),f=PN.fsOf(db,w.rec),some=L.some(s=>old.has(s[0]));
+function pickSigs(){const w=W[cur()];if(!w)return;const old=new Set(chosen()),L=PN.signals(db,w.rec),f=PN.fsOf(db,w.rec),some=L.some(s=>old.has(s[0]));
  $('sigs').replaceChildren(...L.map(([n,t,u],i)=>el('label',{className:'row'},el('input',{type:'checkbox',value:n,checked:some?old.has(n):i===0}),`${n.trim().replace(/,$/,'')} (${u}, ${+(f/t).toPrecision(5)} Hz)`)))}
 $('db').oninput=pickDb;$('label').oninput=pickLabel;$('rec').oninput=$('len').oninput=pickSegs;$('seg').oninput=pickSigs;
-const go=i=>{$('seg').value=i;pickSigs()},cur=()=>+$('seg').value;
+const go=i=>{$('seg').value=i;pickSigs()},cur=()=>$('seg').value==='r'?last:+$('seg').value;
 $('prev').onclick=()=>go((cur()+W.length-1)%W.length);$('next').onclick=()=>go((cur()+1)%W.length);$('rand').onclick=()=>go((cur()+1+Math.floor(Math.random()*(W.length-1)))%W.length);
 $('get').onclick=async()=>{const me=++run;$('err').textContent='';
  try{const names=chosen(),count=num('count');if(!names.length)throw new Error('Select at least one signal.');if(!Number.isInteger(count)||count<1||count>20)throw new Error('Segments must be a whole number from 1 to 20.');
-  const base=W[cur()],key=w=>names.map(n=>{const s=PN.signals(db,w.rec).find(x=>x[0]===n);return s?PN.fsOf(db,w.rec)/s[1]+s[2]:'-'}).join();
+  let at0=cur();if($('seg').value==='r'){const has=W.map((w,i)=>i).filter(i=>names.every(n=>PN.signals(db,W[i].rec).some(s=>s[0]===n))),other=has.filter(i=>i!==last);if(!has.length)throw new Error('No record has every selected signal.');const c=other.length?other:has;at0=last=c[Math.floor(Math.random()*c.length)]}
+  const base=W[at0],key=w=>names.map(n=>{const s=PN.signals(db,w.rec).find(x=>x[0]===n);return s?PN.fsOf(db,w.rec)/s[1]+s[2]:'-'}).join();
   if(key(base).includes('-'))throw new Error('This record does not have every selected signal.');
-  const all=W.map((_,i)=>W[(cur()+i)%W.length]).filter(w=>key(w)===key(base)),list=all.slice(0,count),meta={db,label:$('label').value};
+  const all=W.map((_,i)=>W[(at0+i)%W.length]).filter(w=>key(w)===key(base)),list=all.slice(0,count),meta={db,label:$('label').value};
   const rate=PN.fsOf(db,base.rec)/PN.signals(db,base.rec).find(s=>s[0]===names[0])[1],total=+$('len').value*rate*names.length*list.length;
   if(total>1e6)throw new Error('This is more than 1,000,000 values. Choose fewer segments, fewer signals or a shorter length.');
   $('get').disabled=true;const segs=[];
