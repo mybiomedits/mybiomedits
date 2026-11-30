@@ -10,7 +10,6 @@ header.top{border-bottom:1px solid var(--line);background:var(--panel)}header.to
 header.top b{margin-right:auto}header.top a{text-decoration:none;color:var(--fg)}header.top nav{display:flex;gap:18px}header.top nav a:hover{color:var(--accent);text-decoration:underline}
 main{padding-block:28px 56px}h1{font-size:2rem;line-height:1.15;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}h2{font-size:1.3rem;margin:44px 0 12px}h3{font-size:1rem;margin:0}
 p{max-width:68ch;margin:0 0 12px}.muted,small{color:var(--muted)}small{font-size:.85rem}
-footer{border-top:1px solid var(--line);padding-block:18px;color:var(--muted);font-size:.9rem}
 .strip{display:block;width:100%;height:200px;border-block:1px solid var(--grid2);background:var(--paper)}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 36px;padding:0;margin:0;list-style:none}
 .list li{border-top:1px solid var(--line);padding:14px 0}.list a{font-weight:650}.list p{margin:2px 0 0;color:var(--muted);font-size:.94rem}
