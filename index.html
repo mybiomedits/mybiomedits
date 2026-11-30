@@ -3,13 +3,13 @@
 <link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="assets/style.css"></head><body>
 <canvas class="strip" id="strip" role="img" aria-label="Synthetic ECG trace on ECG paper, 25 mm per second and 10 mm per millivolt"></canvas>
 <main class="wrap">
-<h1 id="title"></h1><noscript>This site needs JavaScript.</noscript>
-<section id="news" hidden><h2>Announcements</h2><ul class="list" id="newsList"></ul></section>
-<h2 id="tools">Tools</h2><ul class="list" id="toolList"></ul>
+<noscript>This site needs JavaScript.</noscript>
+<section id="news" style="margin-bottom:44px" hidden><h2 style="margin-top:0">Announcements</h2><ul class="list" id="newsList"></ul></section>
+<h2 id="tools" style="margin-top:0">Tools</h2><ul class="list" id="toolList"></ul>
 </main>
 <script src="content.js"></script><script src="assets/dsp.js"></script><script src="assets/site.js"></script><script>
 const {$,el,css}=Lab,S=SITE,item=(h,href,t,...x)=>el('li',{},href?el('a',{href,textContent:h,...x[0]}):el('h3',{textContent:h}),...(t?[el('p',{textContent:t})]:[]),...x.slice(1));
-$('title').textContent=S.title;
+
 $('news').hidden=!S.announcements.length;S.announcements.forEach(a=>$('newsList').append(item(a.date,'',a.text)));
 S.tools.forEach(t=>$('toolList').append(item(t.name,`tools/${t.id}.html`,t.text)));
 function strip(){const c=$('strip'),W=c.clientWidth,H=c.clientHeight,r=devicePixelRatio||1,mm=5,g=c.getContext('2d');c.width=W*r;c.height=H*r;g.scale(r,r);
