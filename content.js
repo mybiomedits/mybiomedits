@@ -7,7 +7,7 @@ window.SITE = {
   ],
   tools: [
     { id: 'filter-generator', name: 'Filter code generator', text: 'Design IIR and FIR filters and get matching C and Python code.' },
-    { id: 'image-to-c', name: 'Image to C array', text: 'Convert pictures to .h files for OLED and TFT displays.' },
+    { id: 'image-to-c', name: 'Image to C array', text: 'Crop or resize pictures and convert them to .h files for OLED, TFT and LVGL.' },
     { id: 'color-picker', name: 'Color picker', text: 'Pick a color or sample a photo. HEX, RGB, HSL and RGB565.' },
     { id: 'signal-generator', name: 'Biosignal generator', text: 'Synthetic ECG, PPG, EMG, EEG and test waves with adjustable noise.' },
     { id: 'signal-viewer', name: 'Signal viewer and FFT', text: 'Open a CSV recording, inspect it in time and frequency.' },
