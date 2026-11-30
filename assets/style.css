@@ -7,7 +7,10 @@
 a{color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1160px;margin:auto;padding-inline:20px}
 header.top{border-bottom:1px solid var(--line);background:var(--panel)}header.top .wrap{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;padding-block:12px}
-header.top b{margin-right:auto}header.top a{text-decoration:none;color:var(--fg)}header.top nav{display:flex;gap:18px}header.top nav a:hover{color:var(--accent);text-decoration:underline}
+@font-face{font-family:"Playfair Display";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/playfair-display-italic.woff2) format("woff2")}
+header.top b{font-size:1.15rem}header.top .tagline{font:italic 500 1.12rem/1.3 "Playfair Display",Georgia,"Times New Roman",serif;color:var(--accent);margin-right:auto;padding-left:16px;border-left:1px solid var(--line)}
+@media(max-width:640px){header.top .tagline{order:3;flex-basis:100%;padding-left:0;border:0}header.top nav{margin-left:auto}}
+header.top a{text-decoration:none;color:var(--fg)}header.top nav{display:flex;gap:18px}header.top nav a:hover{color:var(--accent);text-decoration:underline}
 main{padding-block:28px 56px}h1{font-size:2rem;line-height:1.15;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}h2{font-size:1.3rem;margin:44px 0 12px}h3{font-size:1rem;margin:0}
 p{max-width:68ch;margin:0 0 12px}.muted,small{color:var(--muted)}small{font-size:.85rem}
 .strip{display:block;width:100%;height:200px;border-block:1px solid var(--grid2);background:var(--paper)}

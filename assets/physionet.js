@@ -35,7 +35,7 @@
     if (!names.length) throw new Error('Select at least one signal.');
     if (tps.includes(undefined)) throw new Error('This record does not have every selected signal.');
     if (tps.some(t => t !== tps[0])) throw new Error('The selected signals have different sampling rates. Select one rate at a time.');
-    const T = tps[0], edf = /\.edf$/.test(db.records[w.rec][0]), start = Math.floor(w.start / T) * T, want = Math.floor(w.n / T), got = names.map(() => []);
+    const T = tps[0], edf = db.seconds || /\.edf$/.test(db.records[w.rec][0]), start = Math.floor(w.start / T) * T, want = Math.floor(w.n / T), got = names.map(() => []);
     if (want < 2) throw new Error('This signal is sampled too slowly for this length.');
     const meta = [];
     while (got[0].length < want) {
@@ -57,7 +57,7 @@
       const m = meta[i]; let gaps = 0, last = null; const raw = got[i].slice(0, want), y = raw.map(v => { if (v === -32768) { gaps++; return last; } return last = (v - m.base) / m.gain; });
       const first = y.find(v => v !== null); if (first === undefined) throw new Error(name + ' has no valid samples here. Choose another segment.');
       for (let k = 0; k < y.length && y[k] === null; k++) y[k] = first;
-      return { name: name.trim().replace(/,$/, ''), unit: m.units || 'mV', y, gaps };
+      return { name: name.trim().replace(/,$/, ''), unit: m.units || 'mV', y, gaps, gain: m.gain, base: m.base };
     }) };
   }
   const api = { windows, load, signals, fsOf };
