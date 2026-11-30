@@ -5,11 +5,6 @@ window.SITE = {
   announcements: [
     // { date: '2027-01-15', text: 'Week 1 slides are available.' },
   ],
-  downloads: [
-    { file: 'downloads/ecg_synthetic_250hz.csv', name: 'Synthetic noisy ECG (CSV)', text: '20 s at 250 Hz, 72 bpm, with 50 Hz mains, baseline wander and noise. Computer generated, not patient data.' },
-    { file: 'downloads/serial_plotter_demo.ino', name: 'Arduino sketch for the serial plotter', text: 'Samples A0 at 250 Hz and prints one value per line.' },
-    { file: 'downloads/serial_logger.py', name: 'Python serial logger', text: 'Saves Arduino readings to CSV. Needs pyserial.' },
-  ],
   tools: [
     { id: 'filter-generator', name: 'Filter code generator', text: 'Design IIR and FIR filters and get matching C and Python code.' },
     { id: 'image-to-c', name: 'Image to C array', text: 'Convert pictures to .h files for OLED and TFT displays.' },
