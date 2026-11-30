@@ -1,7 +1,7 @@
 /* EDIT THIS FILE to update the home page. Empty fields and empty lists are not shown. */
 window.SITE = {
   title: 'YazidLab',
-  intro: 'Class information, downloads and browser tools for low power edge AI for biomedical systems.',
+  intro: 'low power edge AI for biomedical systems',
   announcements: [
     // { date: '2027-01-15', text: 'Week 1 slides are available.' },
   ],
