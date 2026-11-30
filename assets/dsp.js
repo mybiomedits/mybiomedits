@@ -304,7 +304,7 @@ def ${n}_selftest():
     return { f, a };
   }
 
-  /* ---------- synthetic signals (illustrative models, not clinical data) ---------- */
+  /* ---------- synthetic signals ---------- */
   function rng(seed) { let s = seed >>> 0; return () => { s = s + 0x6D2B79F5 >>> 0; let t = Math.imul(s ^ s >>> 15, s | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const bump = (t, m, s) => Math.exp(-((t - m) ** 2) / (2 * s * s));
   function synth(o) {
