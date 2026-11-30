@@ -1,5 +1,6 @@
 """Developer check: python3 tests/check_filters.py  (needs node, gcc, numpy, scipy)
-1. Designs match scipy.  2. Generated C and Python print identical output."""
+1. Designs match scipy.  2. Generated C and Python print identical output.
+3. All generated filters work together in one C and one Python program."""
 import json, os, subprocess, sys, tempfile
 import numpy as np
 from scipy import signal
@@ -35,13 +36,41 @@ for c in cases:
         if e > 1e-5: bad.append(("response", e, c["k"], c["t"], c["N"], c["fs"]))
     for g in c["gen"]:
         with tempfile.TemporaryDirectory() as d:
-            open(d + "/flt.h", "w").write(g["c"]); open(d + "/flt.py", "w").write(g["py"])
-            subprocess.run(["gcc", "-x", "c", "-O2", "-Wall", "-Werror", "-ffp-contract=off", "-DFLT_TEST", d + "/flt.h", "-o", d + "/t"], check=True)
+            n = g["name"]
+            open(f"{d}/{n}.h", "w").write(g["c"]); open(f"{d}/{n}.py", "w").write(g["py"])
+            subprocess.run(["gcc", "-x", "c", "-O2", "-Wall", "-Werror", "-ffp-contract=off", f"-D{n.upper()}_TEST", f"{d}/{n}.h", "-o", d + "/t"], check=True)
             a = subprocess.run([d + "/t"], capture_output=True, text=True).stdout
-            b = subprocess.run([sys.executable, d + "/flt.py"], capture_output=True, text=True).stdout
+            b = subprocess.run([sys.executable, "-c", f"import {n} as m; m.{n}_selftest()"], cwd=d, capture_output=True, text=True).stdout
+            if any(l.startswith("class ") for l in g["py"].splitlines()): bad.append(("class in Python", n))
             if a == b and a.count("\n") == 1000: ident += 1
             else: bad.append(("C/Python differ", c["k"], c.get("t"), c.get("N"), c.get("fs")))
 print(f"designs {len(cases)}, worst response error vs scipy {worst:.2e}")
 print(f"C/Python identical: {ident}/{2 * len(cases)}")
+
+# Every filter in one program, all given the same name by the user, running interleaved.
+gens = {g["name"]: g for c in cases for g in c["gen"]}
+for c in cases:
+    for g in c["gen"]:
+        if gens[g["name"]] != g: bad.append(("name collision", g["name"]))
+xs = [((i * 7919) % 2001) - 1000 for i in range(30)]
+with tempfile.TemporaryDirectory() as d:
+    src = "#include <stdio.h>\n" + "\n".join(g["c"] for g in gens.values()) + "\nint main(void) {\n  int i;\n"
+    src += "\n".join(f"  static {n}_t {n}_x;" for n in gens) + "\n" + "\n".join(f"  {n}_init(&{n}_x);" for n in gens)
+    src += "\n  for (i = 0; i < 30; i++) {\n    double x = (i * 7919) % 2001 - 1000;\n"
+    src += "\n".join(f'    printf("%.17g\\n", (double){n}_update(&{n}_x, x));' for n in gens) + "\n  }\n  return 0;\n}\n"
+    outs = []
+    for lang in ("c", "c++"):
+        open(d + "/all.src", "w").write(src)
+        subprocess.run(["gcc", "-x", lang, "-O1", "-Wall", "-Werror", "-ffp-contract=off", d + "/all.src", "-o", d + "/all"], check=True)
+        outs.append(subprocess.run([d + "/all"], capture_output=True, text=True).stdout)
+    ns = {}
+    exec("\n".join(g["py"] for g in gens.values()), ns)
+    st = {n: ns[n + "_init"]() for n in gens}
+    outs.append("".join("%.17g\n" % ns[n + "_update"](st[n], x) for x in xs for n in gens))
+    stray = [k for k in ns if not k.startswith("flt_") and k not in ("__builtins__", "ctypes", "__doc__")]
+    if stray: bad.append(("Python names without prefix", stray))
+    same = outs[0] == outs[1] == outs[2] and outs[0].count("\n") == 30 * len(gens)
+    if not same: bad.append(("combined programs differ",))
+print(f"combined in one program: {len(gens)} filters, C = C++ = Python: {same}")
 for b in bad: print("FAIL", b)
 sys.exit(bool(bad))

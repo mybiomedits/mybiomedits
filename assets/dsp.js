@@ -115,9 +115,14 @@
   /* ---------- code generation ---------- */
   const ident = (s, d = 'my_filter') => { s = String(s).trim().replace(/[^A-Za-z0-9_]/g, '_'); if (!s) s = d; return /^[0-9]/.test(s) ? '_' + s : s; };
   function lit(v) { let s = v === 0 ? '0.0' : v.toPrecision(17); return /[.e]/.test(s) ? s : s + '.0'; }
+  // 32-bit FNV-1a
+  function hash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return (h >>> 0).toString(16).padStart(8, '0'); }
   // f: {sos}|{fir}; single: true = float32. Coefficients are rounded once, here, so both languages load equal values.
   function generate(f, opt) {
-    const F = opt.single, n = ident(opt.name), U = n.toUpperCase(), q = F ? Math.fround : v => v;
+    const F = opt.single, q = F ? Math.fround : v => v;
+    // Every global name starts with n: the user's name plus a hash of the name and the design, so files can be combined.
+    const base = ident(opt.name).replace(/^_+/, '').replace(/^(?=[0-9])/, 'f') || 'my_filter';
+    const n = base + '_' + hash([base, F ? 'float' : 'double', opt.about, f.sos ? 'iir' : 'fir', ...(f.sos || [f.fir]).flat().map(v => lit(q(v)))].join()), U = n.toUpperCase();
     const L = v => lit(q(v)), C = v => L(v) + (F ? 'f' : ''), T = F ? 'float' : 'double', zero = F ? '0.0f' : '0.0';
     const about = opt.about, iir = !!f.sos, K = iir ? f.sos.length : f.fir.length;
     const wrap = (a, per) => { const o = []; for (let i = 0; i < a.length; i += per) o.push('    ' + a.slice(i, i + per).join(', ')); return o.join(',\n'); };
@@ -131,12 +136,15 @@
  *   ${n}_init(&f);
  *   y = ${n}_update(&f, x);      once per sample
  *
+ * The names are unique to this design, so several filters can share one program.
+ * To filter several channels, give each channel its own ${n}_t.
+ *
  * For bit-identical results compile with -ffp-contract=off and without -ffast-math.${F ? '' : `
  * On AVR Arduino boards (Uno, Nano, Mega) double is only 32 bits: use the float version there.`}
  *
  * Self-test:
  *   gcc -x c -ffp-contract=off -D${U}_TEST ${n}.h -o t && ./t > c.txt
- *   python3 ${n}.py > py.txt
+ *   python3 -c "import ${n} as m; m.${n}_selftest()" > py.txt
  *   diff c.txt py.txt             no output means identical
  */
 #ifndef ${U}_H
@@ -208,72 +216,70 @@ int main(void) {
 }
 #endif
 `;
-    const W = e => F ? `f32(${e})` : e;
+    const W = e => F ? `${n}_f32(${e})` : e;
     const py = `"""${n}.py
 ${about}
 Arithmetic: ${F ? 'float32, rounded after every operation as C does' : 'float64'}. Pair this with ${n}.h, which
 performs the same operations in the same order. Standard library only.
 
 Use:
-    f = Filter()
-    y = f.update(x)          # once per sample
-    ys = f.process(xs)       # or a whole list
+    state = ${n}_init()
+    y = ${n}_update(state, x)         # once per sample
+    ys = ${n}_process(state, xs)      # or a whole list
+
+The names are unique to this design, so several filters can share one program.
+To filter several channels, give each channel its own state.
 """
 ${F ? `import ctypes
 
 
-def f32(v):
+def ${n}_f32(v):
     return ctypes.c_float(v).value
 
 ` : ''}
 ${iir ? `# Each row is one second-order section: b0, b1, b2, a1, a2 (a0 = 1)
-COEF = [
+${n}_COEF = [
 ${f.sos.map(s => '    (' + s.map(L).join(', ') + '),').join('\n')}
-]` : `COEF = [
+]` : `${n}_COEF = [
 ${wrap(f.fir.map(L), 3)}
 ]`}
 
 
-class Filter:
-    def __init__(self):
-        self.reset()
-
-    def reset(self):
-${iir ? `        self.s1 = [0.0] * len(COEF)
-        self.s2 = [0.0] * len(COEF)
-
-    def update(self, x):
-        """Transposed direct form II."""
-        x = ${F ? 'f32(x)' : 'float(x)'}
-        for i, (b0, b1, b2, a1, a2) in enumerate(COEF):
-            y = ${W(`${W('b0 * x')} + self.s1[i]`)}
-            self.s1[i] = ${W(`${F ? 'f32(f32(b1 * x) - f32(a1 * y))' : '(b1 * x - a1 * y)'} + self.s2[i]`)}
-            self.s2[i] = ${W(`${W('b2 * x')} - ${W('a2 * y')}`)}
-            x = y
-        return x` : `        self.buf = [0.0] * len(COEF)
-        self.pos = 0
-
-    def update(self, x):
-        n = len(COEF)
-        j = self.pos
-        self.buf[j] = ${F ? 'f32(x)' : 'float(x)'}
-        acc = 0.0
-        for c in COEF:
-            acc = ${W(`acc + ${W('c * self.buf[j]')}`)}
-            j = n - 1 if j == 0 else j - 1
-        self.pos = 0 if self.pos + 1 == n else self.pos + 1
-        return acc`}
-
-    def process(self, samples):
-        return [self.update(v) for v in samples]
+def ${n}_init():
+    """Return a new state, at rest."""
+${iir ? `    return {"s1": [0.0] * ${K}, "s2": [0.0] * ${K}}` : `    return {"buf": [0.0] * ${K}, "pos": 0}`}
 
 
-if __name__ == "__main__":
-    filt = Filter()
+def ${n}_update(state, x):
+${iir ? `    """Filter one sample. Transposed direct form II."""
+    s1, s2 = state["s1"], state["s2"]
+    x = ${F ? `${n}_f32(x)` : 'float(x)'}
+    for i, (b0, b1, b2, a1, a2) in enumerate(${n}_COEF):
+        y = ${W(`${W('b0 * x')} + s1[i]`)}
+        s1[i] = ${W(`${F ? W(`${W('b1 * x')} - ${W('a1 * y')}`) : '(b1 * x - a1 * y)'} + s2[i]`)}
+        s2[i] = ${W(`${W('b2 * x')} - ${W('a2 * y')}`)}
+        x = y
+    return x` : `    """Filter one sample."""
+    buf, j = state["buf"], state["pos"]
+    buf[j] = ${F ? `${n}_f32(x)` : 'float(x)'}
+    acc = 0.0
+    for c in ${n}_COEF:
+        acc = ${W(`acc + ${W('c * buf[j]')}`)}
+        j = ${K - 1} if j == 0 else j - 1
+    state["pos"] = 0 if state["pos"] + 1 == ${K} else state["pos"] + 1
+    return acc`}
+
+
+def ${n}_process(state, samples):
+    return [${n}_update(state, v) for v in samples]
+
+
+def ${n}_selftest():
+    state = ${n}_init()
     seed = 1
     for _ in range(1000):
         seed = (seed * 75 + 74) % 65537
-        print("%.17g" % filt.update(seed - 32768))
+        print("%.17g" % ${n}_update(state, seed - 32768))
 `;
     return { name: n, c, py };
   }
