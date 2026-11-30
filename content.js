@@ -1,6 +1,6 @@
 /* EDIT THIS FILE to update the home page. Empty fields and empty lists are not shown. */
 window.SITE = {
-  title: 'Biomedical & Instrumentation Lab',
+  title: 'YazidLab',
   intro: 'Class information, downloads and browser tools for biomedical engineering and electronic instrumentation.',
   announcements: [
     // { date: '2027-01-15', text: 'Week 1 slides are available.' },

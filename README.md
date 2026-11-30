@@ -1,4 +1,4 @@
-# Biomedical & Instrumentation Lab
+# YazidLab
 
 Class site at https://lab.yzd.my.id/. Static files, no build step: open `index.html` to preview.
 
