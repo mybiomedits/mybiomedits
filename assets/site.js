@@ -7,6 +7,13 @@
   document.body.prepend(el('header', { className: 'top' }, el('div', { className: 'wrap' }, brand, tag,
     el('nav', {}, ...[['tools', 'Tools']].map(([h, t]) => el('a', { href: home + '#' + h, textContent: t }))))));
 
+  if (inTool) { // breadcrumb above the tool's heading
+    const tool = S.tools.find(t => location.pathname.includes('/' + t.id)), here = el('span', { textContent: tool ? tool.name : document.title });
+    here.setAttribute('aria-current', 'page');
+    const crumbs = el('nav', { className: 'crumbs' }, el('a', { href: home, textContent: 'Home' }), el('a', { href: home + '#tools', textContent: 'Tools' }), here);
+    crumbs.setAttribute('aria-label', 'Breadcrumb'); document.querySelector('main').prepend(crumbs);
+  }
+
   function download(name, data, type = 'text/plain') {
     const u = URL.createObjectURL(new Blob([data], { type })), a = el('a', { href: u, download: name });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
