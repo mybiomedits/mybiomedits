@@ -5,10 +5,6 @@ window.SITE = {
   announcements: [
     // { date: '2027-01-15', text: 'Week 1 slides are available.' },
   ],
-  courses: [
-    { name: 'Biomedical Engineering', code: '', schedule: '', room: '', note: '', links: [ /* { text: 'Syllabus', url: 'downloads/syllabus.pdf' } */ ] },
-    { name: 'Electronic Instrumentation', code: '', schedule: '', room: '', note: '', links: [] },
-  ],
   downloads: [
     { file: 'downloads/ecg_synthetic_250hz.csv', name: 'Synthetic noisy ECG (CSV)', text: '20 s at 250 Hz, 72 bpm, with 50 Hz mains, baseline wander and noise. Computer generated, not patient data.' },
     { file: 'downloads/serial_plotter_demo.ino', name: 'Arduino sketch for the serial plotter', text: 'Samples A0 at 250 Hz and prints one value per line.' },

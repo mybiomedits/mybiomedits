@@ -6,14 +6,12 @@
 <h1 id="title" style="margin-top:18px"></h1><p id="intro"></p><noscript>This site needs JavaScript.</noscript>
 <section id="news" hidden><h2>Announcements</h2><ul class="list" id="newsList"></ul></section>
 <h2 id="tools">Tools</h2><ul class="list" id="toolList"></ul>
-<h2 id="classes">Classes</h2><ul class="list" id="classList"></ul>
 <h2 id="downloads">Downloads</h2><ul class="list" id="fileList"></ul></main>
 <script src="content.js"></script><script src="assets/dsp.js"></script><script src="assets/site.js"></script><script>
 const {$,el,css}=Lab,S=SITE,item=(h,href,t,...x)=>el('li',{},href?el('a',{href,textContent:h,...x[0]}):el('h3',{textContent:h}),...(t?[el('p',{textContent:t})]:[]),...x.slice(1));
 $('title').textContent=S.title;$('intro').textContent=S.intro;
 $('news').hidden=!S.announcements.length;S.announcements.forEach(a=>$('newsList').append(item(a.date,'',a.text)));
 S.tools.forEach(t=>$('toolList').append(item(t.name,`tools/${t.id}.html`,t.text)));
-S.courses.forEach(c=>$('classList').append(item([c.code,c.name].filter(Boolean).join(' '),'',[c.schedule,c.room,c.note].filter(Boolean).join(' · ')||'Schedule and materials will be posted here.',{},...c.links.map(l=>el('p',{},el('a',{href:l.url,textContent:l.text}))))));
 S.downloads.forEach(f=>$('fileList').append(item(f.name,f.file,f.text,{download:''})));
 function strip(){const c=$('strip'),W=c.clientWidth,H=c.clientHeight,r=devicePixelRatio||1,mm=5,g=c.getContext('2d');c.width=W*r;c.height=H*r;g.scale(r,r);
  for(const [k,col] of [[1,'--grid'],[5,'--grid2']]){g.strokeStyle=css(col);g.lineWidth=k===1?.6:1;g.beginPath();for(let x=.5;x<W;x+=mm*k){g.moveTo(x,0);g.lineTo(x,H)}for(let y=.5;y<H;y+=mm*k){g.moveTo(0,y);g.lineTo(W,y)}g.stroke()}

@@ -5,7 +5,7 @@
   const home = root + 'index.html';
   const brand = el('a', { href: home }); brand.append(el('b', { textContent: S.title })); brand.style.marginRight = 'auto';
   document.body.prepend(el('header', { className: 'top' }, el('div', { className: 'wrap' }, brand,
-    el('nav', {}, ...[['classes', 'Classes'], ['tools', 'Tools'], ['downloads', 'Downloads']].map(([h, t]) => el('a', { href: home + '#' + h, textContent: t }))))));
+    el('nav', {}, ...[['tools', 'Tools'], ['downloads', 'Downloads']].map(([h, t]) => el('a', { href: home + '#' + h, textContent: t }))))));
   document.body.append(el('footer', {}, el('div', { className: 'wrap', textContent: 'For teaching use, not for diagnosis. Tools run in your browser; your files are not uploaded.' })));
 
   function download(name, data, type = 'text/plain') {
