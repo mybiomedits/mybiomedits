@@ -6,10 +6,11 @@ window.SITE = {
     // { date: '2027-01-15', text: 'Week 1 slides are available.' },
   ],
   tools: [
-    { id: 'filter-generator', name: 'Filter code generator', text: 'Design IIR and FIR filters and get matching C and Python code.' },
+    { id: 'filter-generator', name: 'Filter code generator', text: 'Design IIR and FIR filters on your own or example signals and get matching C and Python code.' },
     { id: 'image-to-c', name: 'Image to C array', text: 'Crop or resize pictures and convert them to .h files for OLED, TFT and LVGL.' },
     { id: 'color-picker', name: 'Color picker', text: 'Pick a color or sample a photo. HEX, RGB, HSL and RGB565.' },
     { id: 'signal-generator', name: 'Biosignal generator', text: 'Synthetic ECG, PPG, EMG, EEG and test waves with adjustable noise.' },
+    { id: 'physionet-segments', name: 'PhysioNet segments', text: 'Real ECG, PPG, EEG, EMG and more by label and length, as CSV or C array.' },
     { id: 'signal-viewer', name: 'Signal viewer and FFT', text: 'Open a CSV recording, inspect it in time and frequency.' },
     { id: 'serial-plotter', name: 'Serial plotter and logger', text: 'Plot live Arduino or ESP32 data and save it as CSV.' },
     { id: 'circuit-calculator', name: 'Circuit calculator', text: 'Divider, RC filter, instrumentation amplifier and ADC resolution.' },
