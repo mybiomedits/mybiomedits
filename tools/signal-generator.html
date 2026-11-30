@@ -6,22 +6,30 @@
 <div class="two"><label>Sampling rate (Hz)<input id="fs" type="number" step="any" value="250" ></label><label>Duration (s)<input id="sec" type="number" step="any" value="10" ></label></div><label>Rate (per minute)<input id="bpm" type="number" step="any" value="72" ></label><label>Frequency (Hz)<input id="freq" type="number" step="any" value="5" ></label>
 <label>Mains amplitude<input id="mains" type="number" step="any" value="0.1" ></label><label>Mains frequency<select id="mhz"><option value="50">50 Hz</option><option value="60">60 Hz</option></select></label><label>Baseline wander amplitude<input id="wander" type="number" step="any" value="0.2" ></label><label>White noise, RMS<input id="noise" type="number" step="any" value="0.02" ></label><label>Random seed<input id="seed" type="number" step="any" value="1" ></label>
 <label>C array type<select id="ct"><option value="f">float</option><option value="u10">uint16_t, 10-bit ADC scaling</option><option value="u12">uint16_t, 12-bit ADC scaling</option></select></label><p class="err" id="err" role="alert"></p></div>
-<div><canvas class="plot" id="p" style="height:320px"></canvas><canvas class="plot" id="s"></canvas><p class="muted">Noise amplitudes use the signal unit. For EEG they are multiplied by 20 µV.</p><div class="bar"><button class="main" id="csv">Download CSV</button><button id="h">Download C array</button></div></div></div>
+<div><canvas class="plot" id="p" style="height:320px"></canvas><canvas class="plot" id="s"></canvas><p class="muted">Noise amplitudes use the signal unit. For EEG they are multiplied by 20 µV.</p>
+<h3>CSV</h3><div class="bar"><button class="main" id="csv">Download .csv</button><button id="cc">Copy</button><span class="muted" id="ci"></span></div><pre id="cv" tabindex="0" aria-label="CSV preview" style="max-height:300px"></pre>
+<h3>C array</h3><div class="bar"><button class="main" id="h">Download .h</button><button id="hc">Copy</button><span class="muted" id="hi"></span></div><pre id="hv" tabindex="0" aria-label="C array preview" style="max-height:300px"></pre></div></div>
 </main>
 <script src="../content.js"></script><script src="../assets/dsp.js"></script><script src="../assets/site.js"></script>
 <script>
 'use strict';
 const {$,el,download,copy,num,live,plot,parseCSV}=Lab;
-let y=[],fs=250,kind='ecg';
+let y=[],fs=250,kind='ecg',csv='',head='';
+const btn=on=>['csv','cc','h','hc'].forEach(i=>$(i).disabled=!on);
+function show(id,info,text,name){ // long files are cut at a line end
+ const cut=text.length>16000;$(id).textContent=cut?text.slice(0,text.lastIndexOf('\n',16000))+'\n... (preview shortened; Download and Copy give everything)':text;$(id).scrollTop=0;
+ const n=text.length;$(info).textContent=`${name}, ${n<1024?n+' bytes':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB'}`}
+function makeCSV(){return 'time_s,'+kind+'\n'+y.map((v,i)=>(i/fs).toFixed(6)+','+v.toPrecision(7)).join('\n')+'\n'}
+function makeC(){const t=$('ct').value,top=t==='u10'?1023:4095,lo=y.reduce((a,b)=>Math.min(a,b)),hi=y.reduce((a,b)=>Math.max(a,b)),d=t==='f'?y.map(v=>{const s=v.toPrecision(7);return(/[.e]/.test(s)?s:s+'.0')+'f'}):y.map(v=>Math.round((v-lo)/(hi-lo||1)*top)),r=[];for(let i=0;i<d.length;i+=8)r.push('    '+d.slice(i,i+8).join(', '));
+ return `// Synthetic ${kind}, ${fs} Hz${t==='f'?'':`, 0..${top} maps ${lo.toPrecision(6)}..${hi.toPrecision(6)}`}\n#include <stdint.h>\n#define ${kind.toUpperCase()}_LEN ${d.length}\nstatic const ${t==='f'?'float':'uint16_t'} ${kind}_data[${d.length}] = {\n${r.join(',\n')}\n};\n`}
 live(['kind','fs','sec','bpm','freq','mains','mhz','wander','noise','seed','ct'],()=>{
  kind=$('kind').value;$('bpm').closest('label').hidden=!['ecg','ppg','resp','square'].includes(kind);$('freq').closest('label').hidden=kind!=='sine';
  fs=num('fs');const seconds=num('sec'),bpm=num('bpm'),n=fs*seconds;if(!(fs>0&&seconds>0&&n>=8&&n<=200000))throw new Error('Sampling rate × duration must be between 8 and 200,000 samples.');if(!(bpm>=1&&bpm<=300))throw new Error('Rate must be from 1 to 300 per minute.');
  const mainsHz=+$('mhz').value,m=num('mains');
  y=DSP.synth({kind,fs,seconds,bpm,freq:num('freq'),mains:m,mainsHz,wander:num('wander'),noise:num('noise'),seed:num('seed')});
  plot($('p'),[{x:y.map((_,i)=>i/fs),y}],{xl:'Time (s)',yl:'Amplitude'});const k=DSP.spectrum(y,fs);plot($('s'),[{x:k.f,y:k.a,color:'--s2'}],{xl:'Frequency (Hz)',yl:'Amplitude spectrum'});
- $('csv').disabled=$('h').disabled=false;if(m&&mainsHz>=fs/2)throw new Error('Mains frequency is at or above fs/2, so it appears aliased. The data is still available.');
-},'err',()=>{if(!$('err').textContent.includes('aliased'))$('csv').disabled=$('h').disabled=true});
-$('csv').onclick=()=>download(kind+'.csv','time_s,'+kind+'\n'+y.map((v,i)=>(i/fs).toFixed(6)+','+v.toPrecision(7)).join('\n')+'\n','text/csv');
-$('h').onclick=()=>{const t=$('ct').value,top=t==='u10'?1023:4095,lo=y.reduce((a,b)=>Math.min(a,b)),hi=y.reduce((a,b)=>Math.max(a,b)),d=t==='f'?y.map(v=>{const s=v.toPrecision(7);return(/[.e]/.test(s)?s:s+'.0')+'f'}):y.map(v=>Math.round((v-lo)/(hi-lo||1)*top)),r=[];for(let i=0;i<d.length;i+=8)r.push('    '+d.slice(i,i+8).join(', '));
- download(kind+'_data.h',`// Synthetic ${kind}, ${fs} Hz${t==='f'?'':`, 0..${top} maps ${lo.toPrecision(6)}..${hi.toPrecision(6)}`}\n#include <stdint.h>\n#define ${kind.toUpperCase()}_LEN ${d.length}\nstatic const ${t==='f'?'float':'uint16_t'} ${kind}_data[${d.length}] = {\n${r.join(',\n')}\n};\n`)};
+ csv=makeCSV();head=makeC();show('cv','ci',csv,kind+'.csv');show('hv','hi',head,kind+'_data.h');btn(true);if(m&&mainsHz>=fs/2)throw new Error('Mains frequency is at or above fs/2, so it appears aliased. The data is still available.');
+},'err',()=>{if(!$('err').textContent.includes('aliased')){btn(false);csv=head='';['cv','hv','ci','hi'].forEach(i=>$(i).textContent='')}});
+$('csv').onclick=()=>download(kind+'.csv',csv,'text/csv');$('h').onclick=()=>download(kind+'_data.h',head);
+$('cc').onclick=e=>copy(csv,e.target);$('hc').onclick=e=>copy(head,e.target);
 </script></body></html>
