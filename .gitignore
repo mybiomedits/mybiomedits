@@ -1,0 +1,9 @@
+# Never published: credentials, private notes, tooling
+/.deploy/
+/.claude/
+/CLAUDE.md
+/prompt*.txt
+*.key
+*.pem
+.env*
+__pycache__/

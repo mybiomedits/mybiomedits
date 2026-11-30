@@ -1,0 +1,81 @@
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), S = window.SITE, inTool = location.pathname.includes('/tools/'), root = inTool ? '../' : '';
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const home = root + 'index.html';
+  const brand = el('a', { href: home }); brand.append(el('b', { textContent: S.title })); brand.style.marginRight = 'auto';
+  document.body.prepend(el('header', { className: 'top' }, el('div', { className: 'wrap' }, brand,
+    el('nav', {}, ...[['classes', 'Classes'], ['tools', 'Tools'], ['downloads', 'Downloads']].map(([h, t]) => el('a', { href: home + '#' + h, textContent: t }))))));
+  document.body.append(el('footer', {}, el('div', { className: 'wrap', textContent: 'For teaching use, not for diagnosis. Tools run in your browser; your files are not uploaded.' })));
+
+  function download(name, data, type = 'text/plain') {
+    const u = URL.createObjectURL(new Blob([data], { type })), a = el('a', { href: u, download: name });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+  }
+  async function copy(text, btn) {
+    let ok = true;
+    try { await navigator.clipboard.writeText(text); } catch (e) { ok = false; }
+    const t = btn.dataset.t = btn.dataset.t || btn.textContent;
+    btn.textContent = ok ? 'Copied' : 'Copy blocked, select the text'; setTimeout(() => btn.textContent = t, 1500);
+  }
+  const num = id => { const v = $(id).value.trim(), n = Number(v); if (v === '' || !isFinite(n)) throw new Error('Fill in every number.'); return n; };
+  // Runs fn on every input and shows its errors in #err (or the given element).
+  function live(ids, fn, errId = 'err', clear) {
+    const go = () => { try { fn(); $(errId).textContent = ''; } catch (e) { $(errId).textContent = e.message; if (clear) clear(); } };
+    ids.forEach(i => $(i).addEventListener('input', go)); go(); return go;
+  }
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  function ticks(a, b, n) {
+    const raw = (b - a) / n, p = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 5, 10].find(k => k * p >= raw) * p, o = [];
+    for (let i = Math.ceil(a / s - 1e-9); i * s <= b + s * 1e-9; i++) o.push(+(i * s).toPrecision(10)); return o;
+  }
+  // series: [{x:[],y:[],color?}]. Long series are drawn as per-pixel min/max so peaks survive.
+  function plot(cv, series, o = {}) {
+    cv._args = [series, o];
+    const W = cv.clientWidth, H = cv.clientHeight, r = devicePixelRatio || 1; if (!W) return;
+    if (cv.width !== Math.round(W * r)) cv.width = Math.round(W * r); if (cv.height !== Math.round(H * r)) cv.height = Math.round(H * r);
+    const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H);
+    let [x0, x1] = o.x || [Infinity, -Infinity], [y0, y1] = o.y || [Infinity, -Infinity];
+    for (const s of series) for (let i = 0; i < s.x.length; i++) {
+      if (!o.x) { x0 = Math.min(x0, s.x[i]); x1 = Math.max(x1, s.x[i]); }
+      if (!o.y && (!o.x || (s.x[i] >= x0 && s.x[i] <= x1)) && isFinite(s.y[i])) { y0 = Math.min(y0, s.y[i]); y1 = Math.max(y1, s.y[i]); }
+    }
+    if (!isFinite(x0) || !isFinite(x1)) return; if (x0 === x1) x1 = x0 + 1;
+    if (!isFinite(y0)) { y0 = 0; y1 = 1; } if (y0 === y1) { y0 -= 1; y1 += 1; }
+    if (!o.y) { const m = (y1 - y0) * .06; y0 -= m; y1 += m; }
+    const L = 62, R = W - 14, T = 26, B = H - 40, X = v => L + (v - x0) / (x1 - x0) * (R - L), Y = v => B - (v - y0) / (y1 - y0) * (B - T);
+    g.font = '12px ' + css('--ui'); g.strokeStyle = css('--line'); g.fillStyle = css('--muted'); g.lineWidth = 1;
+    const line = (a, b, c, d) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };
+    g.textAlign = 'center'; for (const t of ticks(x0, x1, Math.max(2, W / 110))) { line(X(t), T, X(t), B); g.fillText(t, Math.min(X(t), W - 16), B + 15); }
+    g.textAlign = 'right'; for (const t of ticks(y0, y1, 5)) { line(L, Y(t), R, Y(t)); g.fillText(Math.abs(t) >= 1e6 ? t.toExponential(1) : t, L - 6, Y(t) + 4); }
+    g.textAlign = 'center'; g.fillText(o.xl || '', (L + R) / 2, H - 7); g.textAlign = 'left'; g.fillText(o.yl || '', L, 16);
+    g.save(); g.beginPath(); g.rect(L, T, R - L, B - T); g.clip(); g.lineWidth = 1.5; g.lineJoin = 'round';
+    for (const s of series) {
+      g.strokeStyle = css(s.color || '--accent'); g.beginPath(); let px = null, lo, hi, last, pen = false;
+      const flush = () => { if (px === null) return; pen ? g.lineTo(px, lo) : g.moveTo(px, lo); pen = true; if (hi !== lo) g.lineTo(px, hi); if (last !== hi) g.lineTo(px, last); };
+      for (let i = 0; i < s.x.length; i++) {
+        if (s.x[i + 1] < x0 || s.x[i - 1] > x1 || !isFinite(s.y[i])) continue;
+        const exact = X(s.x[i]), p = s.x.length > W ? Math.round(exact) : exact, y = Y(Math.max(-1e30, s.y[i]));
+        if (p !== px) { flush(); px = p; lo = hi = last = y; } else { lo = Math.min(lo, y); hi = Math.max(hi, y); last = y; }
+      }
+      flush(); g.stroke();
+    }
+    g.restore();
+  }
+  const redraw = () => document.querySelectorAll('canvas').forEach(c => c._args && plot(c, ...c._args));
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(redraw, 100); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+  // Parses CSV text into { names, cols }. Decimal comma is accepted when ';' or tab separates columns.
+  function parseCSV(text) {
+    const rows = text.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#')); if (!rows.length) throw new Error('The file is empty.');
+    const sep = [';', '\t', ','].find(s => rows[0].includes(s)), cell = v => Number(sep !== ',' ? v.trim().replace(',', '.') : v.trim());
+    const split = l => (sep ? l.split(sep) : l.trim().split(/\s+/));
+    const first = split(rows[0]), head = first.some(v => v.trim() === '' || isNaN(cell(v)));
+    if (head) rows.shift();
+    const cols = first.map(() => []); let bad = 0;
+    for (const l of rows) { const v = split(l), n = first.map((_, i) => v[i] === undefined || !v[i].trim() ? NaN : cell(v[i])); if (n.some(k => !isFinite(k))) { bad++; continue; } n.forEach((k, i) => cols[i].push(k)); }
+    if (!cols[0].length) throw new Error('No numeric rows found.');
+    return { names: first.map((v, i) => head ? v.trim() : 'column ' + (i + 1)), cols, bad };
+  }
+  window.Lab = { $, el, download, copy, num, live, plot, parseCSV, css };
+})();

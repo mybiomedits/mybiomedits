@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Number and register converter</title><link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css"></head><body>
+<main class="wrap"><h1>Number and register converter</h1><p class="muted">Convert integers, two's complement, IEEE 754 floats and Q-format fixed point.</p>
+<div class="grid"><fieldset><legend>Integer</legend><label>Value (255, -5, 0xFF, 0b1010)<input id="n" value="0xA5" spellcheck="false"></label><label>Width<select id="bits"><option value="8">8 bits</option><option value="16">16 bits</option><option value="24">24 bits (ADS129x, HX711)</option><option value="32">32 bits</option></select></label><output id="o1"></output><p class="err" id="e1"></p></fieldset>
+<fieldset><legend>Float to bytes (IEEE 754, 32-bit)</legend><label>Value<input id="f" value="3.14159" spellcheck="false"></label><output id="o2"></output><p class="err" id="e2"></p></fieldset>
+<fieldset><legend>Bytes to float</legend><label>8 hex digits, high byte first<input id="fh" value="40490FD0" spellcheck="false"></label><output id="o3"></output><p class="err" id="e3"></p></fieldset>
+<fieldset><legend>Q-format fixed point</legend><label>Value<input id="q" value="0.70710678" spellcheck="false"></label><label>Format<select id="qf"><option value="15,16">Q15 in int16_t</option><option value="12,16">Q3.12 in int16_t</option><option value="31,32">Q31 in int32_t</option><option value="16,32">Q15.16 in int32_t</option></select></label><output id="o4"></output><p class="err" id="e4"></p></fieldset></div>
+</main>
+<script src="../content.js"></script><script src="../assets/dsp.js"></script><script src="../assets/site.js"></script>
+<script>
+'use strict';
+const {$,el,download,copy,num,live,plot,parseCSV}=Lab;
+const hx=(v,n)=>v.toString(16).toUpperCase().padStart(n,'0');
+live(['n','bits'],()=>{const s=$('n').value.trim().replace(/[_ ]/g,'');if(!/^-?(0x[0-9a-f]+|0b[01]+|\d+)$/i.test(s))throw new Error('Enter a whole number in decimal, 0x hex or 0b binary.');let v=BigInt(s.replace('-',''));if(s[0]==='-')v=-v;const B=+$('bits').value,M=1n<<BigInt(B);if(v>=M||v< -(M/2n))throw new Error(`Does not fit in ${B} bits.`);const u=(v+M)%M,sg=u>=M/2n?u-M:u,b=u.toString(2).padStart(B,'0'),set=[...b].map((c,i)=>c==='1'?B-1-i:-1).filter(i=>i>=0);$('o1').textContent=`Unsigned ${u}\nSigned   ${sg}\nHex      0x${hx(u,B/4)}\nBinary   ${b.match(/.{4}/g).join(' ')}\nBits set ${set.join(', ')||'none'}`},'e1',()=>$('o1').textContent='');
+const V=new DataView(new ArrayBuffer(4)),parts=()=>{const u=V.getUint32(0);return`Sign ${u>>>31}, exponent ${(u>>>23&255)}, mantissa 0x${hx(u&0x7fffff,6)}`};
+live(['f'],()=>{const x=num('f');V.setFloat32(0,x);const h=hx(V.getUint32(0),8),b=h.match(/../g);$('o2').textContent=`Hex 0x${h}\nBig endian    ${b.join(' ')}\nLittle endian ${[...b].reverse().join(' ')}\nStored value  ${V.getFloat32(0)}\n${parts()}`},'e2',()=>$('o2').textContent='');
+live(['fh'],()=>{const s=$('fh').value.replace(/^0x|\s/gi,'');if(!/^[0-9a-f]{8}$/i.test(s))throw new Error('Enter exactly 8 hex digits.');V.setUint32(0,parseInt(s,16));$('o3').textContent=`Value ${V.getFloat32(0)}\n${parts()}`},'e3',()=>$('o3').textContent='');
+live(['q','qf'],()=>{const x=num('q'),[f,b]=$('qf').value.split(',').map(Number),r=Math.round(x*2**f),lo=-(2**(b-1)),hi=2**(b-1)-1,c=Math.min(hi,Math.max(lo,r)),y=c/2**f;$('o4').textContent=`Integer ${c}${c!==r?' (saturated)':''}\nHex     0x${hx(c<0?c+2**b:c,b/4)}\nStored  ${y}\nError   ${(y-x).toExponential(3)}`},'e4',()=>$('o4').textContent='');
+</script></body></html>

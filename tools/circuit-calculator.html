@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circuit calculator</title><link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css"></head><body>
+<main class="wrap"><h1>Circuit calculator</h1><p class="muted">Quick calculations for sensor front ends. Enter plain units as labelled.</p>
+<div class="grid">
+<fieldset><legend>Voltage divider</legend><label>Input voltage (V)<input id="v" type="number" step="any" value="5" ></label><label>R1, top (Ω)<input id="r1" type="number" step="any" value="10000" ></label><label>R2, bottom (Ω)<input id="r2" type="number" step="any" value="20000" ></label><output id="o1"></output><p class="err" id="e1"></p></fieldset>
+<fieldset><legend>RC filter</legend><label>Resistor (Ω)<input id="rr" type="number" step="any" value="10000" ></label><label>Capacitor (nF)<input id="cc" type="number" step="any" value="100" ></label><output id="o2"></output><p class="err" id="e2"></p></fieldset>
+<fieldset><legend>Three-op-amp instrumentation amplifier</legend><label>R1, feedback pair (Ω)<input id="ir" type="number" step="any" value="24700" ></label><label>Rg, gain resistor (Ω)<input id="ig" type="number" step="any" value="1000" ></label><label>R3 (Ω)<input id="i3" type="number" step="any" value="10000" ></label><label>R2 (Ω)<input id="i2" type="number" step="any" value="10000" ></label><small>G = (1 + 2·R1/Rg) · R3/R2</small><output id="o3"></output><p class="err" id="e3"></p></fieldset>
+<fieldset><legend>ADC resolution</legend><label>Reference voltage (V)<input id="vr" type="number" step="any" value="3.3" ></label><label>Bits<input id="nb" type="number" step="any" value="12" ></label><label>Amplifier gain before ADC<input id="gn" type="number" step="any" value="100" ></label><label>ADC code<input id="cd" type="number" step="any" value="2048" ></label><output id="o4"></output><p class="err" id="e4"></p></fieldset>
+<fieldset><legend>Nearest standard resistor</legend><label>Wanted value (Ω)<input id="rx" type="number" step="any" value="4800" ></label><output id="o5"></output><p class="err" id="e5"></p></fieldset>
+<fieldset><legend>LED resistor</legend><label>Supply (V)<input id="ls" type="number" step="any" value="5" ></label><label>LED forward voltage (V)<input id="lf" type="number" step="any" value="2" ></label><label>Current (mA)<input id="li" type="number" step="any" value="10" ></label><output id="o6"></output><p class="err" id="e6"></p></fieldset>
+<fieldset><legend>NTC thermistor (Beta equation)</legend><label>Resistance at 25 °C (Ω)<input id="n0" type="number" step="any" value="10000" ></label><label>Beta (K)<input id="nbeta" type="number" step="any" value="3950" ></label><label>Measured resistance (Ω)<input id="nr" type="number" step="any" value="8000" ></label><output id="o7"></output><p class="err" id="e7"></p></fieldset></div>
+</main>
+<script src="../content.js"></script><script src="../assets/dsp.js"></script><script src="../assets/site.js"></script>
+<script>
+'use strict';
+const {$,el,download,copy,num,live,plot,parseCSV}=Lab;
+const si=(v,u)=>{if(v===0)return'0 '+u;const a=Math.abs(v),p=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']].find(q=>a>=q[0]*.9999995)||[1e-12,'p'];return +(v/p[0]).toPrecision(5)+' '+p[1]+u};
+const pos=(...ids)=>ids.map(i=>{const v=num(i);if(!(v>0))throw new Error('Values must be greater than 0.');return v});
+const E12=[10,12,15,18,22,27,33,39,47,56,68,82],E24=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91],E96=Array.from({length:96},(_,i)=>+(10**(i/96)).toFixed(2));
+const near=(v,set)=>{const s=set[0]===10?set.map(k=>k/10):set,d=Math.floor(Math.log10(v));let b=null;for(const e of [d-1,d,d+1])for(const k of s){const r=+(k*10**e).toPrecision(6);if(b===null||Math.abs(r-v)<Math.abs(b-v))b=r}return b};
+const calc=(n,ids,fn)=>live(ids,()=>$('o'+n).textContent=fn(),'e'+n,()=>$('o'+n).textContent='');
+calc(1,['v','r1','r2'],()=>{const v=num('v'),[a,b]=pos('r1','r2');return`Output  ${si(v*b/(a+b),'V')}\nCurrent ${si(v/(a+b),'A')}\nSource resistance ${si(a*b/(a+b),'Ω')}`});
+calc(2,['rr','cc'],()=>{const [r,c]=pos('rr','cc'),t=r*c*1e-9;return`Cutoff  ${si(1/(2*Math.PI*t),'Hz')}\nTime constant ${si(t,'s')}\nRise time 10–90% ${si(t*Math.log(9),'s')}`});
+calc(3,['ir','ig','i3','i2'],()=>{const [r,g,c,b]=pos('ir','ig','i3','i2'),G=(1+2*r/g)*c/b;return`Gain ${+G.toPrecision(6)} (${(20*Math.log10(G)).toFixed(2)} dB)\n1 mV input gives ${si(G/1000,'V')}`});
+calc(4,['vr','nb','gn','cd'],()=>{const [v,n,g]=pos('vr','nb','gn'),c=num('cd');if(!Number.isInteger(n)||n>32)throw new Error('Bits must be a whole number from 1 to 32.');const N=2**n;if(!(c>=0&&c<N))throw new Error(`Code must be from 0 to ${N-1}.`);return`One step ${si(v/N,'V')}\nOne step at sensor ${si(v/N/g,'V')}\nCode voltage ${si(c*v/N,'V')}\nIdeal SNR ${(6.02*n+1.76).toFixed(1)} dB`});
+calc(5,['rx'],()=>{const [v]=pos('rx');return[['E12',E12],['E24',E24],['E96',E96]].map(([n,s])=>{const r=near(v,s);return`${n}  ${si(r,'Ω')}  (${((r/v-1)*100).toFixed(2)}%)`}).join('\n')});
+calc(6,['ls','lf','li'],()=>{const [s,f,i]=pos('ls','lf','li');if(s<=f)throw new Error('Supply must be above the LED voltage.');const r=(s-f)/(i/1000),e=near(r,E24);return`Ideal ${si(r,'Ω')}\nNearest E24 ${si(e,'Ω')}, gives ${si((s-f)/e,'A')}\nResistor power ${si((s-f)**2/e,'W')}`});
+calc(7,['n0','nbeta','nr'],()=>{const [a,b,r]=pos('n0','nbeta','nr'),d=1/298.15+Math.log(r/a)/b;if(d<=0)throw new Error('Outside the range of the Beta equation.');return`Temperature ${(1/d-273.15).toFixed(2)} °C`});
+</script></body></html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filter code generator</title><link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css"></head><body>
+<main class="wrap"><h1>Filter code generator</h1><p class="muted">Design a filter, check its response, and download C and Python code that perform the same arithmetic in the same order.</p>
+<div class="tool"><div class="controls">
+<label>Filter<select id="family"><option value="butter">Butterworth IIR</option><option value="fir">Windowed-sinc FIR</option><option value="notch">Notch (mains removal)</option><option value="ema">Exponential moving average</option><option value="ma">Moving average</option></select></label>
+<label>Response<select id="type"><option value="lowpass">Low-pass</option><option value="highpass">High-pass</option><option value="bandpass">Band-pass</option><option value="bandstop">Band-stop</option></select></label>
+<label>Sampling rate (Hz)<input id="fs" type="number" step="any" value="250" ></label><label>Cutoff (Hz)<input id="f1" type="number" step="any" value="40" ></label><label>Upper cutoff (Hz)<input id="f2" type="number" step="any" value="100" ></label><label>Order<input id="order" type="number" step="any" value="4" min="1" max="8"></label>
+<label>Number of taps<input id="taps" type="number" step="any" value="51" ></label><label>Window<select id="win"><option value="hamming">Hamming</option><option value="hann">Hann</option><option value="blackman">Blackman</option><option value="rect">Rectangular</option></select></label>
+<label>Q factor<input id="q" type="number" step="any" value="30" ></label><label>Window length (samples)<input id="len" type="number" step="any" value="8" ></label>
+<label>Arithmetic<select id="prec"><option value="single">float, 32-bit (microcontrollers)</option><option value="double">double, 64-bit</option></select></label>
+<label>Name in code<input id="name" value="my_filter" spellcheck="false"></label><p class="err" id="err" role="alert"></p></div>
+<div><canvas class="plot" id="mag"></canvas><canvas class="plot" id="time"></canvas><p id="info" class="muted"></p>
+<h3>C</h3><div class="bar"><button class="main" id="dc">Download .h</button><button id="cc">Copy</button></div><pre id="c" tabindex="0"></pre>
+<h3>Python</h3><div class="bar"><button class="main" id="dp">Download .py</button><button id="cp">Copy</button></div><pre id="py" tabindex="0"></pre></div></div>
+</main>
+<script src="../content.js"></script><script src="../assets/dsp.js"></script><script src="../assets/site.js"></script>
+<script>
+'use strict';
+const {$,el,download,copy,num,live,plot,parseCSV}=Lab;
+let gen=null;const row=(id,on)=>$(id).closest('label').hidden=!on;
+function design(){
+ const fam=$('family').value,type=$('type').value,banded=/band/.test(type),fs=num('fs');
+ if(fam==='butter')return [{sos:DSP.butter(type,num('order'),fs,num('f1'),banded?num('f2'):0)},`Butterworth ${type}, design order ${num('order')}`+(banded?` (total order ${2*num('order')})`:'')];
+ if(fam==='fir')return [{fir:DSP.fir(type,num('taps'),fs,num('f1'),banded?num('f2'):0,$('win').value)},`FIR ${type}, ${num('taps')} taps, ${$('win').value} window`];
+ if(fam==='notch')return [{sos:DSP.notch(fs,num('f1'),num('q'))},`Notch, Q ${num('q')}`];
+ if(fam==='ema')return [{sos:DSP.ema(fs,num('f1'))},'Exponential moving average'];
+ return [{fir:DSP.movingAverage(num('len'))},`Moving average, ${num('len')} samples`];
+}
+function layout(){const f=$('family').value,ts=f==='butter'||f==='fir',b=ts&&/band/.test($('type').value);
+ row('type',ts);row('f1',f!=='ma');row('f2',b);row('order',f==='butter');row('taps',f==='fir');row('win',f==='fir');row('q',f==='notch');row('len',f==='ma');
+ $('f1').closest('label').firstChild.textContent=f==='notch'?'Notch frequency (Hz)':b?'Lower cutoff (Hz)':f==='fir'?'Cutoff, -6 dB (Hz)':'Cutoff (Hz)'}
+const btn=on=>['dc','cc','dp','cp'].forEach(i=>$(i).disabled=!on);
+$('family').addEventListener('input',()=>{if($('family').value==='notch')$('f1').value=50});
+live(['family','type','fs','f1','f2','order','taps','win','q','len','prec','name'],()=>{
+ layout();const fs=num('fs');let [f,about]=design();const single=$('prec').value==='single',r=single?Math.fround:v=>v;
+ about+=`, fs = ${fs} Hz`+($('family').value==='ma'?'':`, f = ${num('f1')}`+(!$('f2').closest('label').hidden?` to ${num('f2')}`:'')+' Hz');
+ // Analyse the coefficients that the code will really contain.
+ const g=f.sos?{sos:f.sos.map(s=>s.map(r))}:{fir:f.fir.map(r)};
+ if(g.sos&&!DSP.stable(g.sos))throw new Error('This filter is unstable in the selected arithmetic. Use 64-bit, a lower order or a higher cutoff.');
+ gen=DSP.generate(f,{name:$('name').value,single,about});$('c').textContent=gen.c;$('py').textContent=gen.py;btn(true);
+ const x=[],y=[];for(let i=0;i<=1200;i++){const w=Math.PI*i/1200,h=DSP.at(g,w);x.push(w*fs/2/Math.PI);y.push(Math.max(-200,20*Math.log10(Math.hypot(...h)+1e-12)))}
+ plot($('mag'),[{x,y}],{xl:'Frequency (Hz)',yl:'Magnitude (dB)',y:[-100,10]});
+ const n=Math.min(4000,Math.max(64,Math.round(fs*3))),s=DSP.synth({kind:'ecg',fs,seconds:n/fs,bpm:72,mains:.15,wander:.2,noise:.03}),t=s.map((_,i)=>i/fs);
+ plot($('time'),[{x:t,y:s,color:'--grid2'},{x:t,y:DSP.run(g,s,r)}],{xl:'Time (s)',yl:'Synthetic ECG + 50 Hz + wander (mV): pale = input, red = filtered'});
+ $('info').textContent=(g.sos?`${g.sos.length} second-order section(s). Stable.`:`${g.fir.length} taps. Delay ${((g.fir.length-1)/2/fs*1000).toFixed(1)} ms at every frequency.`)+' Each file has a self-test; the header comment shows how to confirm both outputs match.';
+},'err',()=>{gen=null;btn(false);$('c').textContent=$('py').textContent=$('info').textContent='';['mag','time'].forEach(i=>{const c=$(i);c._args=null;c.width=c.width})});
+$('dc').onclick=()=>download(gen.name+'.h',gen.c);$('dp').onclick=()=>download(gen.name+'.py',gen.py);
+$('cc').onclick=e=>copy(gen.c,e.target);$('cp').onclick=e=>copy(gen.py,e.target);
+</script></body></html>

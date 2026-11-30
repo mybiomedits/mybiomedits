@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serial plotter and logger</title><link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css"></head><body>
+<main class="wrap"><h1>Serial plotter and logger</h1><p class="muted">Connect an Arduino or ESP32 by USB. Send one line per sample, for example “512” or “ecg:512,ppg:300”.</p>
+<div class="tool"><div class="controls"><label>Baud rate<select id="baud"><option value="115200">115200</option><option value="9600">9600</option><option value="19200">19200</option><option value="38400">38400</option><option value="57600">57600</option><option value="230400">230400</option><option value="460800">460800</option><option value="921600">921600</option></select></label>
+<div class="bar"><button class="main" id="con">Connect</button><button id="demo">Run demo</button></div><label>Window (samples)<input id="win" type="number" step="any" value="1000" min="50" max="20000"></label>
+<label class="row"><input id="pause" type="checkbox">Pause display (logging continues)</label><div class="bar"><button id="csv">Save CSV</button><button id="clr">Clear</button></div>
+<div class="two"><label>Send a line<input id="tx" value="" spellcheck="false"></label><label>&nbsp;<button id="send" disabled>Send</button></label></div><p class="err" id="err" role="alert"></p></div>
+<div><canvas class="plot" id="p" style="height:360px"></canvas><p id="info" class="muted">Not connected.</p><p class="muted">Logs up to 500,000 rows, then stops adding. Timestamps are arrival times on this computer, so the sampling interval looks uneven.</p><pre id="raw" style="max-height:160px">Incoming lines appear here.</pre></div></div>
+</main>
+<script src="../content.js"></script><script src="../assets/dsp.js"></script><script src="../assets/site.js"></script>
+<script>
+'use strict';
+const {$,el,download,copy,num,live,plot,parseCSV}=Lab;
+const COL=['--accent','--s2','--trace','--muted'],MAX=500000;let names=[],rows=[],raw=[],dirty=true,port=null,reader=null,timer=null,t0=0,full=false,busy=false;
+const ok='serial' in navigator;if(!ok){$('con').disabled=true;$('err').textContent='This browser has no Web Serial. Use Chrome or Edge on a desktop computer. The demo still works.'}
+function feed(line){line=line.trim();if(!line)return;raw.push(line);if(raw.length>50)raw.shift();dirty=true;const v=[];line.split(/[,;\t ]+/).filter(Boolean).forEach((p,i)=>{const k=p.lastIndexOf(':'),n=Number(p.slice(k+1));if(p.slice(k+1)!==''&&isFinite(n)){v.push(n);const label=k>0?p.slice(0,k):'ch'+(i+1);if(names[v.length-1]===undefined||k>0)names[v.length-1]=label}});
+ if(!v.length)return;if(rows.length>=MAX){full=true;return}if(!rows.length)t0=performance.now();rows.push([(performance.now()-t0)/1000,v])}
+function draw(){if(dirty&&!$('pause').checked){dirty=false;const w=Math.min(20000,Math.max(50,+$('win').value||1000)),st=Math.max(0,rows.length-w),part=rows.slice(st);
+ plot($('p'),names.slice(0,4).map((n,c)=>({x:part.map((_,i)=>st+i),y:part.map(r=>r[1][c]??NaN),color:COL[c]})),{x:[st,st+w-1],xl:'Sample',yl:names.slice(0,4).map((n,i)=>n+' ('+['red','blue','text color','gray'][i]+')').join('   ')});
+ const n=Math.min(500,rows.length-1),q=n>10?n/(rows[rows.length-1][0]-rows[rows.length-1-n][0]):0;$('info').textContent=(port?'Connected. ':timer?'Demo running. ':'Not connected. ')+`${rows.length} rows`+(q&&isFinite(q)?`, about ${q.toFixed(0)} rows/s`:'')+(full?'. Log is full: save and clear.':'');$('raw').textContent=raw.join('\n')}requestAnimationFrame(draw)}
+draw();$('pause').onchange=$('win').oninput=()=>dirty=true;
+function stopDemo(){clearInterval(timer);timer=null;$('demo').textContent='Run demo';dirty=true}
+function clear(){rows=[];names=[];raw=[];full=false;dirty=true}
+$('clr').onclick=clear;
+$('demo').onclick=()=>{if(timer)return stopDemo();if(port)return;clear();const e=DSP.synth({kind:'ecg',fs:250,seconds:20,bpm:72,noise:.02}),p=DSP.synth({kind:'ppg',fs:250,seconds:20,bpm:72});let i=0;timer=setInterval(()=>{for(let k=0;k<5;k++,i++)feed(`ecg:${e[i%5000].toFixed(3)},ppg:${p[i%5000].toFixed(3)}`)},20);$('demo').textContent='Stop demo';dirty=true};
+$('con').onclick=async()=>{if(busy)return;if(port){try{await reader?.cancel()}catch(e){}return}
+ $('err').textContent='';busy=true;let p;try{p=await navigator.serial.requestPort();await p.open({baudRate:+$('baud').value})}catch(e){if(e.name!=='NotFoundError')$('err').textContent='Could not open the port. Close the Arduino Serial Monitor and try again. ('+e.message+')';busy=false;return}
+ stopDemo();clear();port=p;busy=false;$('con').textContent='Disconnect';$('send').disabled=false;$('demo').disabled=$('baud').disabled=true;const dec=new TextDecoder();let buf='',first=true,done=false;
+ try{while(p.readable&&!done){reader=p.readable.getReader();try{for(;;){const r=await reader.read();if(r.done){done=true;break}buf+=dec.decode(r.value,{stream:true});const L=buf.split('\n');buf=L.pop();if(buf.length>10000)buf='';for(const l of L){if(first)first=false;else feed(l)}}}catch(e){if(e.name==='NetworkError'){$('err').textContent='The device was disconnected.';done=true}}finally{reader.releaseLock();reader=null}}}finally{try{await p.close()}catch(e){}port=null;$('con').textContent='Connect';$('send').disabled=true;$('demo').disabled=$('baud').disabled=false;dirty=true}};
+$('send').onclick=async()=>{let w;try{w=port.writable.getWriter();await w.write(new TextEncoder().encode($('tx').value+'\n'));$('tx').value=''}catch(e){$('err').textContent='Could not send: '+e.message}finally{w?.releaseLock()}};
+$('csv').onclick=()=>{if(!rows.length){$('err').textContent='Nothing recorded yet.';return}$('err').textContent='';download('serial_log.csv','time_s,'+names.map(n=>n.replace(/[",\n]/g,'_')).join(',')+'\n'+rows.map(r=>r[0].toFixed(4)+','+names.map((_,i)=>r[1][i]??'').join(',')).join('\n')+'\n','text/csv')};
+</script></body></html>

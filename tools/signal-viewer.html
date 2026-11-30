@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal viewer and FFT</title><link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css"></head><body>
+<main class="wrap"><h1>Signal viewer and FFT</h1><p class="muted">Open a CSV or text recording. It stays on your computer.</p>
+<div class="tool"><div class="controls"><label>CSV file<input id="file" type="file" accept=".csv,.txt,.tsv"></label><label>Signal column<select id="col"></select></label><label>Time column (seconds)<select id="tc"></select></label><label>Sampling rate (Hz)<input id="fs" type="number" step="any" value="250" ></label>
+<div class="two"><label>From (s)<input id="a" type="number" step="any" value="0" ></label><label>To (s)<input id="b" type="number" step="any" value="5" ></label></div><button id="all">Show whole recording</button><p class="err" id="err" role="alert"></p></div>
+<div><p id="info" class="muted">Showing an example: synthetic ECG with 50 Hz mains.</p><canvas class="plot" id="p" style="height:300px"></canvas><canvas class="plot" id="s" style="height:300px"></canvas><div class="scroll"><table><tbody id="t"></tbody></table></div></div></div>
+</main>
+<script src="../content.js"></script><script src="../assets/dsp.js"></script><script src="../assets/site.js"></script>
+<script>
+'use strict';
+const {$,el,download,copy,num,live,plot,parseCSV}=Lab;
+let D;const y0=DSP.synth({kind:'ecg',fs:250,seconds:20,bpm:72,mains:.15,wander:.1,noise:.02});
+function load(d){D=d;$('col').replaceChildren(...d.names.map((n,i)=>el('option',{value:i,textContent:n})));$('tc').replaceChildren(el('option',{value:-1,textContent:'None, use sampling rate'}),...d.names.map((n,i)=>el('option',{value:i,textContent:n})));
+ const ti=d.names.findIndex(n=>/^t$|time|^sec/i.test(n));$('tc').value=ti;if(d.cols.length>1&&ti===0)$('col').value=1;rate();$('a').value=0;$('b').value=+Math.min(5,(D.cols[0].length-1)/num('fs')).toPrecision(8)}
+function rate(){const i=+$('tc').value;if(i>=0){const t=D.cols[i],f=(t.length-1)/(t[t.length-1]-t[0]);if(f>0&&isFinite(f))$('fs').value=+f.toPrecision(6)}$('fs').disabled=i>=0}
+load({names:['time_s','ecg_mV'],cols:[y0.map((_,i)=>i/250),y0],bad:0});$('tc').addEventListener('input',rate);
+const go=live(['col','tc','fs','a','b'],()=>{const fs=num('fs');if(!(fs>0))throw new Error('Sampling rate must be greater than 0.');const y=D.cols[+$('col').value],a=Math.max(0,Math.floor(num('a')*fs+1e-6)),b=Math.min(y.length,Math.floor(num('b')*fs+1e-6)+1);if(b-a<4)throw new Error('The selected range holds fewer than 4 samples.');
+ const s=y.slice(a,b),k=DSP.spectrum(s,fs);plot($('p'),[{x:s.map((_,i)=>(a+i)/fs),y:s}],{xl:'Time from start (s)',yl:D.names[+$('col').value]});plot($('s'),[{x:k.f,y:k.a,color:'--s2'}],{xl:'Frequency (Hz)',yl:'Amplitude spectrum (mean removed, Hann window)'});
+ const m=s.reduce((p,q)=>p+q,0)/s.length,rms=Math.sqrt(s.reduce((p,q)=>p+q*q,0)/s.length),sd=Math.sqrt(s.reduce((p,q)=>p+(q-m)**2,0)/(s.length-1));let i=1;for(let j=2;j<k.a.length;j++)if(k.a[j]>k.a[i])i=j;
+ const F=v=>+v.toPrecision(5),rows=[['Samples',s.length],['Duration',F(s.length/fs)+' s'],['Minimum / maximum',F(s.reduce((p,q)=>Math.min(p,q)))+' / '+F(s.reduce((p,q)=>Math.max(p,q)))],['Mean',F(m)],['Standard deviation',F(sd)],['RMS',F(rms)],['Strongest frequency',F(k.f[i])+' Hz'],['Frequency resolution, about',F(2*fs/s.length)+' Hz']];$('t').replaceChildren(...rows.map(r=>el('tr',{},...r.map(v=>el('td',{textContent:v})))))});
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{load(parseCSV(await f.text()));$('info').textContent=f.name+(D.bad?`: ${D.bad} non-numeric rows skipped, which shortens the time axis`:'');go()}catch(x){$('err').textContent=x.message}};
+$('all').onclick=()=>{$('a').value=0;$('b').value=+((D.cols[0].length-1)/num('fs')).toPrecision(8);go()};
+</script></body></html>
