@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' http://127.0.0.1:8765 https://mylabsite1.goatcounter.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="../assets/icon.svg?v=yzd">
 <title>Antarmuka Tanpa Sentuh</title>
-<link rel="preload" href="bundle.js?v=ad9730f4" as="script">
+<link rel="preload" href="bundle.js?v=d583b54b" as="script">
 <link rel="stylesheet" href="style.css?v=f1ee09b3">
 </head>
 <body>
@@ -93,8 +93,7 @@
         <p class="hint">Arahkan penunjuk ke satu baris untuk menyorot kabelnya. Semua program memakai rangkaian yang sama. Tombol Rangkaian pada setiap halaman menampilkan gambar ini lagi.</p></div>
       <div class="card"><h2>Sebelum menghubungkan USB</h2>
         <ol><li>Cabut USB setiap kali memindahkan kabel.</li><li>Pastikan VCC masuk ke 3V3, bukan 5V.</li><li>Pastikan pin header sudah disolder.</li><li>Letakkan modul mendatar, dengan sensor menghadap ke atas.</li><li>Pakai kabel USB-C yang membawa data.</li><li>Pakai Chrome atau Edge di komputer, dan tutup Serial Monitor Arduino.</li></ol>
-        <h2>Urutan kerja</h2><p class="bar"><button class="primary" data-tab="serial">Serial monitor</button><button data-tab="scan">0. I2C scanner</button><button data-tab="mulai">Cek sensor</button><button data-tab="dekat">1. Proximity</button></p>
-        <p class="hint">Data tidak dikirim ke internet.</p></div>
+        <h2>Urutan kerja</h2><p class="bar"><button class="primary" data-tab="serial">Serial monitor</button><button data-tab="scan">0. I2C scanner</button><button data-tab="mulai">Cek sensor</button><button data-tab="dekat">1. Proximity</button></p></div>
     </div>
   </section>
   <section id="mulai" class="tab">
@@ -192,7 +191,7 @@
 <path d="M494 105L596 60M494 145L596 195" stroke="#a8183f" stroke-width="4"/><path d="M610 54l-17 -1 7 15zM610 201l-10 -14 -7 15z" fill="#a8183f"/>
 <rect x="612" y="10" width="178" height="90" fill="#fff" stroke="#536472" stroke-width="2"/><text x="701" y="50" font-weight="700">Halaman web ini</text><text x="701" y="76" font-size="15">menampilkan data</text>
 <rect x="612" y="150" width="178" height="90" fill="#fff" stroke="#536472" stroke-width="2"/><text x="701" y="190" font-weight="700">Program lain</text><text x="701" y="216" font-size="15">PowerPoint, PDF, video</text></g></svg>
-  <p>Satu port USB hanya dapat dibuka satu program. Karena itu aplikasi Python yang membuka port, lalu meneruskan data ke halaman ini lewat alamat <code>127.0.0.1:8765</code> (PC ini sendiri, bukan internet).</p>
+  <p>Satu port USB hanya dapat dibuka satu program. Karena itu aplikasi Python yang membuka port, lalu meneruskan data ke halaman ini lewat alamat <code>127.0.0.1:8765</code> (PC ini sendiri).</p>
   <table class="pyTable"><thead><tr><th></th><th>Hubungkan USB</th><th>Aplikasi Python</th></tr></thead><tbody><tr><td>Yang dipasang</td><td>Tidak ada</td><td>Python 3 dan pyserial (library untuk membuka port USB)</td></tr><tr><td>Menampilkan data</td><td>Ya</td><td>Ya</td></tr><tr><td>Mengontrol program lain</td><td>Tidak</td><td>Ya, di Windows</td></tr><tr><td>Merekam CSV (tabel teks)</td><td>Tidak (Save log menyimpan teks)</td><td>Semua data</td></tr><tr><td>Meng-upload program ke board</td><td>Ya</td><td>Tidak. Putuskan aplikasi Python dahulu.</td></tr></tbody></table>
   <h3>Setup 1: instalasi paket</h3>
   <p>Python dan VS Code diasumsikan sudah terinstall pada PC yang digunakan. Bila belum, install <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a> (centang <b>Add python.exe to PATH</b>) dan <a href="https://code.visualstudio.com/download" target="_blank" rel="noopener">VS Code</a> beserta extension Python dari Microsoft. Di VS Code, buka terminal dengan menu Terminal, New Terminal. Buat folder proyek dan virtual environment (.venv, tempat library Python khusus untuk proyek ini), lalu instal pyserial di terminal VS Code (PowerShell).</p>
@@ -221,6 +220,6 @@ PS C:\hmi_app&gt; .venv\Scripts\Activate.ps1
 </dialog>
 <dialog id="pasangDialog"><h2 id="pasangJudul"></h2><p id="pasangText" role="status"></p><progress id="pasangBar" max="100" value="0"></progress>
   <details><summary>Rincian</summary><pre id="pasangLog"></pre></details><p class="bar"><button id="pasangUlang" class="primary" hidden>Coba lagi</button><button id="pasangTutup">Tutup</button></p></dialog>
-<script src="bundle.js?v=ad9730f4"></script>
+<script src="bundle.js?v=d583b54b"></script>
 </body>
 </html>

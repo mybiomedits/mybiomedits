@@ -1562,7 +1562,7 @@ function marks() {
   [...$("kodeFiles").children].forEach((b, i) => { b.textContent = files[i] + (edited(files[i]) ? " *" : ""); b.setAttribute("aria-selected", files[i] === CODE.file); });
   const n = $("kodeTeks").value.split("\n").length;
   if (+$("kodeNomor").dataset.n !== n) { $("kodeNomor").dataset.n = n; $("kodeNomor").textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n"); }
-  put("kodeInfo", files.some(edited) ? "Tanda * berarti sudah Anda ubah. Perubahan disimpan di browser ini. Download ZIP, lalu unggah dengan Arduino IDE, karena tombol Pasang memakai program asli." : "Ubah langsung di sini atau download lalu ubah di Arduino IDE.");
+  put("kodeInfo", files.some(edited) ? "Tanda * berarti sudah Anda ubah. Download ZIP, lalu unggah dengan Arduino IDE, karena tombol Pasang memakai program asli." : "Ubah langsung di sini atau download lalu ubah di Arduino IDE.");
   $("kodeBalik").disabled = !edited(CODE.file);
   const parts = EXPLAIN[tab] && EXPLAIN[tab].file === CODE.program ? EXPLAIN[tab].flow : [];
   $("kodeBagian").replaceChildren(...parts.flatMap(([t, , where], i) => { if (!where) return []; const b = document.createElement("button"); b.textContent = i + 1 + ". " + t; b.dataset.jump = where; return [b]; }));
