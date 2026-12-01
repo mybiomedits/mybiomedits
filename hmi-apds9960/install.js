@@ -1,6 +1,6 @@
 "use strict";
 // Writes a precompiled program to the ESP32-C3 over Web Serial. vendor/esptool-js.js is Espressif's esptool-js 0.7.1 (Apache-2.0).
-const FIRMWARE_NAMES = { "0000_tes_serial": "Tes serial (langkah pertama)", "000_scan_i2c": "0. I2C scanner", "00_cek_sensor": "Cek sensor", "01_dekat": "1. Kedekatan", "02_cahaya": "2. Cahaya", "03_warna": "3. Warna", "04_gesture": "4. Gesture", "05_gabungan": "5. Gabungan" };
+const FIRMWARE_NAMES = { "0000_tes_serial": "Tes serial", "000_scan_i2c": "0. I2C scanner", "00_cek_sensor": "Cek sensor", "01_dekat": "1. Proximity", "02_cahaya": "2. Cahaya", "03_warna": "3. Warna", "04_gesture": "4. Gesture", "05_gabungan": "5. Gabungan" };
 for (const [id, p] of Object.entries(PROJECTS)) FIRMWARE_NAMES[p.file] = "Proyek " + +id.slice(1) + ": " + p.title;
 const FIRMWARE_TAB = { "0000_tes_serial": "serial", "000_scan_i2c": "scan", "00_cek_sensor": "mulai", "01_dekat": "dekat", "02_cahaya": "cahaya", "03_warna": "warna", "04_gesture": "gesture", "05_gabungan": "proyek" };
 for (const [id, p] of Object.entries(PROJECTS)) FIRMWARE_TAB[p.file] = id;
@@ -52,7 +52,7 @@ async function install(name) {
   let ok = false;
   try {
     await stopAll();
-    progress("Mengunduh program.", 0);
+    progress("Men-download program.", 0);
     const data = await firmware(name);
     const { ESPLoader, Transport } = await import("./vendor/esptool-js.js");
     progress("Menghubungi ESP32-C3.", 0);
@@ -72,25 +72,26 @@ async function install(name) {
     log(String(e));
     const m = String(e.message || e);
     progress(/open|Failed to execute/.test(m) ? "Port sedang dipakai. Tutup Serial Monitor, hmi_pc.py, atau tab lain, lalu coba lagi."
-      : /connect|sync|timeout|serial/i.test(m) ? "ESP32-C3 tidak menjawab. Tahan BOOT, tekan RST sebentar, lepaskan BOOT, lalu coba lagi." : m, null, "no");
+      : /connect|sync|timeout|serial/i.test(m) ? "ESP32-C3 tidak merespon. Tahan BOOT, tekan RST sebentar, lepaskan BOOT, lalu coba lagi." : m, null, "no");
   }
   if (transport) await transport.disconnect().catch(() => {});
   installing = false; $("pasangTutup").disabled = false;
   if (!ok) { $("pasangUlang").hidden = false; $("pasangUlang").onclick = () => install(name); return; }
   installed = name;
-  show(FIRMWARE_TAB[name]);
+  if (tab !== "uji") show(FIRMWARE_TAB[name]);                // a user test stays on its own page
   // the USB port of the ESP32-C3 may disappear for a moment during the reset
   for (let i = 0; i < 6; i++) {
     await pause(1000);
     if (!await usb(device, true)) continue;
     progress("Terpasang. Menunggu data dari board.", 100);
-    for (let k = 0; k < 60 && !lastLine && port === device; k++) await pause(100);
-    if (lastLine) progress("Terpasang. Board mengirim data.", 100, "ok");
-    else if (name === "04_gesture") progress("Terpasang. Ayunkan tangan di atas sensor.", 100, "ok");
+    const alive = () => name === "0000_tes_serial" ? lastData : lastLine;
+    for (let k = 0; k < 60 && !alive() && port === device; k++) await pause(100);
+    if (alive()) progress("Terpasang. Board mengirim data.", 100, "ok");
+    else if (name === "04_gesture") progress("Terpasang. Lakukan swipe di atas sensor.", 100, "ok");
     else progress("Terpasang, tetapi board belum mengirim data. Tekan RST pada board. Bila tetap kosong, cabut dan pasang lagi USB, lalu tekan Hubungkan USB. Bila hanya program ini yang kosong, periksa kabel dengan I2C scanner.", 100, "no");
     return;
   }
-  progress("Terpasang. Tekan RST pada board, tutup jendela ini, lalu tekan Hubungkan USB.", 100, "ok");
+  progress("Terpasang. Tekan RST pada board, tutup window ini, lalu tekan Hubungkan USB.", 100, "ok");
 }
 
 $("pasangTutup").onclick = () => $("pasangDialog").close();
@@ -100,9 +101,9 @@ for (const [name, title] of Object.entries(FIRMWARE_NAMES)) {
   const r = $("pasangTabel").insertRow(), f = (window.FIRMWARE || {})[name];
   const cell = e => r.insertCell().append(e), link = (href, text) => Object.assign(document.createElement("a"), { href, textContent: text, download: "" });
   cell(title);
-  const b = document.createElement("button"); b.className = "primary"; b.textContent = "Pasang"; b.dataset.install = name; cell(b);
+  const b = document.createElement("button"); b.className = "primary"; b.textContent = "Upload"; b.dataset.install = name; cell(b);
   cell(f ? Math.round(f.size / 1024) + " KB" : "---"); cell(link("firmware/" + name + ".bin", "bin")); 
-  const c = document.createElement("button"); c.textContent = "Lihat"; c.dataset.code = name; cell(c); cell(link("arduino/" + name + ".zip", "ZIP"));
+  const c = document.createElement("button"); c.textContent = "Lihat kode"; c.dataset.code = name; cell(c); cell(link("arduino/" + name + ".zip", "ZIP"));
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-install]"); if (b) install(b.dataset.install); });
 if (!("serial" in navigator)) document.querySelectorAll("[data-install]").forEach(b => { b.disabled = true; });

@@ -23,14 +23,14 @@ const say = text => {
 };
 
 const PROJECTS = {
-  p01: { file: "p01_ct", title: "Penampil CT", sensor: "Gesture, cahaya", user: "Dokter dengan tangan steril",
-    how: "Tahan tangan 1 detik untuk membuka kunci. Ayun kanan atau kiri untuk ganti gambar, atas atau bawah untuk zoom.",
-    try: "Ubah waktu kunci otomatis, lalu bandingkan jumlah salah picu dalam 30 detik." },
+  p01: { file: "p01_ct", title: "CT Viewer", sensor: "Gesture, cahaya", user: "Dokter dengan tangan steril",
+    how: "Tahan tangan 1 detik untuk membuka kunci. Swipe kanan atau kiri untuk ganti gambar, atas atau bawah untuk zoom.",
+    try: "Ubah waktu kunci otomatis, lalu bandingkan jumlah false trigger dalam 30 detik." },
 
   p02: { file: "p02_perawat", title: "Panggilan perawat", sensor: "Proximity", user: "Pasien yang sulit menekan tombol",
-    how: "Satu tekan singkat memanggil perawat, dua tekan singkat berarti darurat, dan tahan 1 detik membatalkan.",
-    try: "Cari jeda dua tekan yang tetap dapat dilakukan pengguna yang gerakannya lambat.",
-    html: two('<div class="page"><p class="lock big2" id="p2s">---</p><p class="label">Kamar 204</p>' + bar("p2b") + '<p class="bar"><button class="primary" data-send="A">Perawat menuju kamar</button></p></div>', card(["Kedekatan", "p2p", "big"], ["Waktu sejak panggilan", "p2t"])),
+    how: "Satu short press memanggil perawat, double press berarti darurat, dan tahan 1 detik membatalkan.",
+    try: "Cari delay double press yang tetap dapat dilakukan pengguna yang gerakannya lambat.",
+    html: two('<div class="page"><p class="lock big2" id="p2s">---</p><p class="label">Kamar 204</p>' + bar("p2b") + '<p class="bar"><button class="primary" data-send="A">Perawat menuju kamar</button></p></div>', card(["Proximity", "p2p", "big"], ["Waktu sejak panggilan", "p2t"])),
     value(k, v) { if (k === "KEADAAN") { if (v === 1 || v === 2) s.since = s.since ?? now(); else s.since = null; if (v !== 3) note(CARE[v][0]); } },
     draw(fresh) {
       const c = fresh ? CARE[s.u.KEADAAN] : null;
@@ -43,7 +43,7 @@ const PROJECTS = {
     how: "Dekatkan tangan sampai angka sesuai dengan nyeri (0 sampai 10), lalu diam 1,5 detik. Angkat tangan sebelum menilai lagi.",
     try: "Bandingkan skor dengan skala nyeri yang diucapkan (NRS, Numeric Rating Scale).",
     html: two('<div class="page"><p class="label">Seberapa nyeri?</p><p class="huge" id="p3n">---</p><p class="mid" id="p3k"></p><canvas id="p3c" width="560" height="90" aria-label="Skala nyeri"></canvas>' + bar("p3b") + "</div>", card(["Skor tersimpan", "p3s", "big"], ["Kategori", "p3g"], ["Riwayat", "p3h"])),
-    value(k, v) { if (k === "SAH") { s.saved = v; s.scores = [...(s.scores || []), v].slice(-5); } },
+    value(k, v) { if (k === "SKOR" && v < 0) s.lift = false; if (k === "SAH") { s.lift = true; s.saved = v; s.scores = [...(s.scores || []), v].slice(-5); } },
     draw(fresh) {
       const v = fresh && s.u.SKOR >= 0 ? s.u.SKOR : null, g = $("p3c").getContext("2d");
       const name = x => x === 0 ? "Tidak nyeri" : x <= 3 ? "Ringan" : x <= 6 ? "Sedang" : "Berat";
@@ -72,16 +72,16 @@ const PROJECTS = {
     } },
 
   p05: { file: "p05_monitor", title: "Monitor adaptif", sensor: "Cahaya", user: "Pasien dan perawat malam",
-    how: "Layar dan alarm mengikuti cahaya ruang. Pada malam hari alarm berupa kedipan layar, bukan bunyi. Bila sensor hilang, layar menjadi terang penuh.",
-    try: "Tentukan kecerahan terendah yang masih terbaca dari jarak 2 meter.",
-    html: two('<div id="p5m" class="vit"><p class="label">Pasien 204</p><p class="vital" id="p5hr">HR 72 <span>bpm</span></p><p class="vital">SpO2 98 <span>%</span></p><p class="mid" id="p5a"></p></div>', '<div class="card"><p class="label">Cahaya ruang</p><p class="big" id="p5c">---</p><p class="label">Kecerahan layar</p><p class="mid" id="p5k">---</p><p class="label">Mode alarm</p><p class="mid" id="p5w">---</p><p class="label">Sensor</p><p class="mid" id="p5x">---</p><p class="bar"><button id="p5u" class="primary">Uji alarm</button></p></div>'),
+    how: "Layar dan alarm mengikuti cahaya ruang. Pada malam hari alarm berupa flash layar, bukan bunyi. Bila sensor hilang, layar menjadi terang penuh.",
+    try: "Tentukan brightness terendah yang masih terbaca dari jarak 2 meter.",
+    html: two('<div id="p5m" class="vit"><p class="label">Pasien 204</p><p class="vital" id="p5hr">HR 72 <span>bpm</span></p><p class="vital">SpO2 98 <span>%</span></p><p class="mid" id="p5a"></p></div>', '<div class="card"><p class="label">Cahaya ruang</p><p class="big" id="p5c">---</p><p class="label">Brightness layar</p><p class="mid" id="p5k">---</p><p class="label">Mode alarm</p><p class="mid" id="p5w">---</p><p class="label">Sensor</p><p class="mid" id="p5x">---</p><p class="bar"><button id="p5u" class="primary">Uji alarm</button></p></div>'),
     start() { $("p5u").onclick = () => { s.alarmAt = now(); if (!s.u.MALAM) beep(); }; },
     value(k, v, live, n) { if (k === "KECERAHAN" || k === "MALAM") s.sensorOk = s.sensorOk ?? true; },
     draw(fresh) {
       const b = fresh ? s.u.KECERAHAN ?? 100 : 100, night = fresh && s.u.MALAM === 1, alarm = s.alarmAt && now() - s.alarmAt < 3, lost = fresh && s.modules.ALAMAT === false;
       $("p5m").style.background = `rgb(${[255, 255, 255].map(v => Math.round(8 + (v - 8) * (b - 20) / 80)).join(",")})`;
       $("p5m").className = "vit" + (b < 65 ? " gelap" : "") + (alarm && Math.floor(now() * 4) % 2 ? " flash" : "");
-      put("p5c", fresh && s.light !== null && !lost ? Math.round(s.light) : "---"); put("p5k", fresh ? b + " %" : "---"); put("p5w", fresh ? (night ? "Kedipan (malam)" : "Bunyi (siang)") : "---");
+      put("p5c", fresh && s.light !== null && !lost ? Math.round(s.light) : "---"); put("p5k", fresh ? b + " %" : "---"); put("p5w", fresh ? (night ? "Flash (malam)" : "Bunyi (siang)") : "---");
       put("p5x", fresh ? (lost ? "TERPUTUS" : "ADA") : "---"); put("p5a", alarm ? "ALARM: HR 128 bpm" : lost ? "Sensor cahaya terputus, layar terang penuh" : "");
     } },
 
@@ -102,9 +102,9 @@ const PROJECTS = {
     } },
 
   p07: { file: "p07_komunikasi", title: "Papan komunikasi", sensor: "Gesture", user: "Pasien yang tidak dapat berbicara",
-    how: "Ayun tangan untuk memindahkan sorotan, lalu tahan 1 detik agar kalimat diucapkan browser.",
-    try: "Susun ulang kalimat agar yang paling sering dipakai memerlukan ayunan paling sedikit.",
-    html: two('<div id="p7g" class="grid3"></div>', '<div class="card"><p class="label">Diucapkan</p><p class="mid" id="p7s">---</p><p class="label">Tangan ditahan</p>' + bar("p7b") + '<p class="bar"><label><input type="checkbox" id="p7v" checked> Suara</label></p><p class="label">Ayunan sejak ucapan terakhir</p><p class="mid" id="p7n">0</p></div>'),
+    how: "Lakukan swipe untuk memindahkan highlight, lalu tahan 1 detik agar kalimat diucapkan browser.",
+    try: "Susun ulang kalimat agar yang paling sering dipakai memerlukan swipe paling sedikit.",
+    html: two('<div id="p7g" class="grid3"></div>', '<div class="card"><p class="label">Diucapkan</p><p class="mid" id="p7s">---</p><p class="label">Hold</p>' + bar("p7b") + '<p class="bar"><label><input type="checkbox" id="p7v" checked> Suara</label></p><p class="label">Swipe sejak ucapan terakhir</p><p class="mid" id="p7n">0</p></div>'),
     start() { PHRASES.forEach(t => { const d = document.createElement("div"); d.textContent = t; $("p7g").append(d); }); $("p7v").onchange = e => { s.voice = e.target.checked; }; },
     value(k, v, live) {
       if (k === "UCAP") { s.spoken = v; s.spokenAt = now(); s.moves = 0; if (live) say(PHRASES[v]); }
@@ -116,10 +116,10 @@ const PROJECTS = {
       put("p7s", s.spoken === undefined ? "---" : PHRASES[s.spoken]); put("p7n", s.moves || 0); $("p7b").value = fresh ? s.progress : 0;
     } },
 
-  p08: { file: "p08_ketik", title: "Keyboard satu gerakan", sensor: "Proximity", user: "Pengguna dengan satu gerakan terkendali",
-    how: "Sorotan berpindah antarbaris setiap detik. Dekatkan tangan untuk memilih baris, lalu sekali lagi untuk memilih huruf.",
-    try: "Ubah JEDA menjadi 700 dan 1500 ms, lalu bandingkan kata per menit dan jumlah HAPUS.",
-    html: two('<div><p class="typed" id="p8t">&nbsp;</p><div id="p8g" class="keys"></div></div>', card(["Huruf", "p8n"], ["Kata per menit", "p8w", "big"], ["Dipilih", "p8m"])),
+  p08: { file: "p08_ketik", title: "Keyboard satu gerakan", sensor: "Proximity", user: "Pengguna dengan satu gerakan terkontrol",
+    how: "Highlight berpindah antarbaris setiap detik. Dekatkan tangan untuk memilih baris, lalu sekali lagi untuk memilih huruf.",
+    try: "Ubah JEDA menjadi 700 dan 1500 ms, lalu bandingkan words per minute (WPM) dan jumlah HAPUS.",
+    html: two('<div><p class="typed" id="p8t">&nbsp;</p><div id="p8g" class="keys"></div></div>', card(["Huruf", "p8n"], ["Words per minute (WPM)", "p8w", "big"], ["Dipilih", "p8m"])),
     start() { KEYS.forEach(t => { const d = document.createElement("div"); d.textContent = t; $("p8g").append(d); }); },
     value(k, v, live, ms) {
       if (k !== "KETIK") return;
@@ -135,8 +135,8 @@ const PROJECTS = {
     } },
 
   p09: { file: "p09_rehab", title: "Latihan tangan", sensor: "Proximity, gesture", user: "Pasien rehabilitasi dan terapis",
-    how: "Tahan tangan 1 detik untuk mulai. Ikuti lima target jarak dan tahan di dalam pita, lalu ikuti empat arah ayunan.",
-    try: "Bandingkan waktu tiap target pada tangan kanan dan kiri, lalu sesuaikan lebar pita.",
+    how: "Tahan tangan 1 detik untuk mulai. Ikuti lima target jarak dan tahan di dalam band, lalu ikuti empat arah swipe.",
+    try: "Bandingkan waktu tiap target pada tangan kanan dan kiri, lalu sesuaikan lebar band.",
     html: two('<div class="page"><p class="lock big2" id="p9s">---</p><canvas id="p9c" width="520" height="280" aria-label="Target latihan"></canvas>' + bar("p9b") + "</div>", '<div class="card"><p class="label">Tugas</p><p class="mid" id="p9n">---</p><p class="label">Benar</p><p class="big" id="p9k">0</p><p class="label">Median waktu</p><p class="mid" id="p9m">---</p><ol id="p9h" class="steps"></ol></div>'),
     value(k, v, live) {
       if (k === "TEPAT" || k === "LUPUT") { s.reps = [...(s.reps || []), [k, v]]; s.repsDirty = true; }
@@ -161,7 +161,7 @@ const PROJECTS = {
     } },
 
   p10: { file: "p10_panel", title: "Panel tempat tidur", sensor: "Keempat fungsi", user: "Pasien dan perawat",
-    how: "Kartu merah masuk sebagai perawat, hijau sebagai pasien. Ayun kanan atau kiri untuk memilih alat, tahan 1 detik untuk mengatur dengan jarak, ayun bawah untuk keluar.",
+    how: "Kartu merah masuk sebagai perawat, hijau sebagai pasien. Swipe kanan atau kiri untuk memilih alat, tahan 1 detik untuk mengatur dengan jarak, swipe bawah untuk keluar.",
     try: "Warna kartu mudah ditiru, sehingga bukan pengaman. Usulkan cara masuk yang lebih aman.",
     html: two('<div id="p10v" class="page top"><p class="lock big2" id="p10s">---</p><div id="p10g" class="devices"></div>' + bar("p10b") + white + "</div>", card(["Pengguna", "p10r"], ["Langkah", "p10h"], ["Cahaya ruang", "p10c", "big"], ["Pesan", "p10e"])),
     start() { DEVICES.forEach((t, i) => { const d = document.createElement("div"); d.innerHTML = `<b>${t}</b><p class="big" id="p10n${i}">-</p><progress max="10" value="0" id="p10p${i}"></progress>`; $("p10g").append(d); }); },
@@ -176,7 +176,7 @@ const PROJECTS = {
         put("p10n" + i, v ?? "-"); $("p10p" + i).value = v || 0;
       });
       $("p10b").value = fresh && k > 0 ? s.progress : 0; $("p10v").classList.toggle("gelap", fresh && s.u.MALAM === 1);
-      put("p10r", fresh ? ROLES[role] : "---"); put("p10h", k === 0 ? "Kartu warna" : k === 1 ? "Ayun kanan atau kiri" : k === 2 ? "Dekatkan, lalu diam" : "---");
+      put("p10r", fresh ? ROLES[role] : "---"); put("p10h", k === 0 ? "Kartu warna" : k === 1 ? "Swipe kanan atau kiri" : k === 2 ? "Dekatkan, lalu diam" : "---");
       put("p10c", fresh && s.light !== null ? Math.round(s.light) : "---"); put("p10e", s.msg || "---");
     } },
 };
@@ -187,18 +187,15 @@ function beep() {
   g.gain.value = .15; o.frequency.value = 880; o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .6); o.onended = () => a.close();
 }
 
-// pages and the project menu are made once, before app.js starts
+// the screens and the project menu are made once, before app.js starts; project 1 reuses the CT screen of "5. Gabungan"
 for (const [id, p] of Object.entries(PROJECTS)) {
   const sec = document.createElement("section");
   sec.id = id; sec.className = "tab project";
-  sec.innerHTML = `<div class="phead"><button data-tab="daftar">← Proyek</button><h2>Proyek ${+id.slice(1)}: ${p.title}</h2><button class="primary" data-install="${p.file}">Pasang program</button><button data-code="${p.file}">Lihat kode</button></div><p class="warn" data-warn hidden></p>` +
-    (p.html || "") + `<div class="card info"><p><b>Pengguna:</b> ${p.user}. <b>Fungsi sensor:</b> ${p.sensor}.</p><p><b>Cara memakai:</b> ${p.how}</p><p><b>Tantangan:</b> ${p.try}</p></div>`;
-  document.querySelector("main").append(sec);
+  sec.innerHTML = p.html || '<div id="ctP01"></div>';
+  document.getElementById("result").append(sec);
   const c = document.createElement("button");
   c.className = "pcard"; c.dataset.tab = id;
   c.innerHTML = `<b>${+id.slice(1)}. ${p.title}</b><span>${p.user}</span><em>${p.sensor}</em>`;
   document.getElementById("daftarKartu").append(c);
   if (p.start) p.start();
 }
-// project 1 reuses the CT screen of "5. Gabungan": that element moves between the two pages
-document.getElementById("p01").querySelector(".info").before(Object.assign(document.createElement("div"), { id: "ctP01" }));

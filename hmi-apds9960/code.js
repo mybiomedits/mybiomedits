@@ -43,8 +43,10 @@ function marks() {
   [...$("kodeFiles").children].forEach((b, i) => { b.textContent = files[i] + (edited(files[i]) ? " *" : ""); b.setAttribute("aria-selected", files[i] === CODE.file); });
   const n = $("kodeTeks").value.split("\n").length;
   if (+$("kodeNomor").dataset.n !== n) { $("kodeNomor").dataset.n = n; $("kodeNomor").textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n"); }
-  put("kodeInfo", files.some(edited) ? "Tanda * berarti sudah Anda ubah. Perubahan disimpan di browser ini. Unduh ZIP, lalu unggah dengan Arduino IDE, karena tombol Pasang memakai program asli." : "Ubah langsung di sini atau unduh lalu ubah di Arduino IDE.");
+  put("kodeInfo", files.some(edited) ? "Tanda * berarti sudah Anda ubah. Perubahan disimpan di browser ini. Download ZIP, lalu unggah dengan Arduino IDE, karena tombol Pasang memakai program asli." : "Ubah langsung di sini atau download lalu ubah di Arduino IDE.");
   $("kodeBalik").disabled = !edited(CODE.file);
+  const parts = EXPLAIN[tab] && EXPLAIN[tab].file === CODE.program ? EXPLAIN[tab].flow : [];
+  $("kodeBagian").replaceChildren(...parts.flatMap(([t, , where], i) => { if (!where) return []; const b = document.createElement("button"); b.textContent = i + 1 + ". " + t; b.dataset.jump = where; return [b]; }));
 }
 function openFile(file) {
   CODE.file = file;
@@ -52,11 +54,19 @@ function openFile(file) {
   marks();
 }
 function openCode(program) {
-  CODE.program = program; $("kodePilih").value = program;
+  CODE.program = program; $("kodePilih").value = program; $("kodeJudul").textContent = FIRMWARE_NAMES[program];
   const files = Object.keys(window.SOURCE[program]);
   $("kodeFiles").replaceChildren(...files.map(f => { const b = document.createElement("button"); b.setAttribute("role", "tab"); b.onclick = () => openFile(f); return b; }));
   $("kodePasang").dataset.install = program;
   openFile(files[0]);
+}
+function selectText(text) {                           // scroll to this text and select its line
+  const t = $("kodeTeks"), i = t.value.indexOf(text);
+  if (i < 0) return false;
+  const a = t.value.lastIndexOf("\n", i) + 1, e = t.value.indexOf("\n", i), line = t.value.slice(0, a).split("\n").length - 1, high = parseFloat(getComputedStyle(t).lineHeight);
+  t.focus({ preventScroll: true }); t.setSelectionRange(a, e < 0 ? t.value.length : e);
+  t.scrollTop = Math.max(0, line * high - t.clientHeight * .3); t.scrollLeft = 0; $("kodeNomor").scrollTop = t.scrollTop;
+  return true;
 }
 if (window.SOURCE) {
   for (const [name, title] of Object.entries(FIRMWARE_NAMES)) $("kodePilih").append(new Option(title, name));
@@ -69,8 +79,8 @@ if (window.SOURCE) {
   $("kodeTeks").onscroll = () => { $("kodeNomor").scrollTop = $("kodeTeks").scrollTop; };
   $("kodeUnduh").onclick = () => download(CODE.file, [$("kodeTeks").value], "text/plain");
   $("kodeZip").onclick = () => download(CODE.program + ".zip", zip(projectFiles(CODE.program)), "application/zip");
-  $("kodeSalin").onclick = async () => { try { await navigator.clipboard.writeText($("kodeTeks").value); $("kodeSalin").textContent = "Tersalin"; } catch (e) { $("kodeTeks").select(); $("kodeSalin").textContent = "Tekan Ctrl+C"; } setTimeout(() => { $("kodeSalin").textContent = "Salin"; }, 1500); };
+  $("kodeSalin").onclick = async () => { try { await navigator.clipboard.writeText($("kodeTeks").value); $("kodeSalin").textContent = "Copied"; } catch (e) { $("kodeTeks").select(); $("kodeSalin").textContent = "Tekan Ctrl+C"; } setTimeout(() => { $("kodeSalin").textContent = "Copy"; }, 1500); };
   $("kodeBalik").onclick = () => { if (!confirm("Buang perubahan Anda pada " + CODE.file + "?")) return; delete CODE.edits[codeKey(CODE.program, CODE.file)]; saveEdits(); openFile(CODE.file); };
-  document.addEventListener("click", e => { const b = e.target.closest("[data-code]"); if (b) { openCode(b.dataset.code); show("kode"); } });
-  openCode(window.SOURCE[hash.get("kode")] ? hash.get("kode") : "000_scan_i2c");
+  document.addEventListener("click", e => { const b = e.target.closest("[data-code]"); if (b) { openCode(b.dataset.code); panel("kode", true); } });
+  openCode("000_scan_i2c");
 }

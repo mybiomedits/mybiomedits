@@ -30,7 +30,7 @@ function drawMonitor() {
   put("monBalas", MON.answer || "---");
   const can = mode === "usb";
   $("monKirim").disabled = $("monTeks").disabled = !can; $("monReset").disabled = !can;
-  put("monInfo", can ? "" : mode === "py" ? "Lewat Python hanya dapat membaca. Pakai Hubungkan USB untuk mengirim teks." : mode === "play" ? "Rekaman sedang diputar." : "Tekan Hubungkan USB untuk mulai.");
+  put("monInfo", can ? "" : mode === "py" ? "Aplikasi Python hanya dapat dipakai untuk membaca teks. Pakai Hubungkan USB untuk mengirim teks." : mode === "play" ? "Demo/Simulasi sedang berjalan." : "Tekan Hubungkan USB untuk mulai.");
   if (!MON.dirty) return;
   MON.dirty = false;
   const rows = monRows(), shown = rows.slice(-MON_SHOW);
@@ -47,7 +47,7 @@ async function monSend() {
 }
 function monPause() {
   MON.paused = MON.paused ? null : MON.rows.slice();
-  $("monJeda").textContent = MON.paused ? "Lanjutkan" : "Jeda";
+  $("monJeda").textContent = MON.paused ? "Resume" : "Pause";
   MON.dirty = true;
 }
 $("monForm").onsubmit = e => { e.preventDefault(); monSend(); };
