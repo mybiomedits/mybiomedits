@@ -18,7 +18,7 @@
 <h3 style="margin-top:18px">CSV</h3><div class="bar"><button class="main" id="csv">Download .csv</button><button id="cc">Copy</button><span class="muted" id="ci"></span></div><pre id="cv" tabindex="0" aria-label="CSV preview"></pre>
 <h3>C array</h3><div class="bar"><button class="main" id="h">Download .h</button><button id="hc">Copy</button><span class="muted" id="hi"></span></div><pre id="hv" tabindex="0" aria-label="C array preview"></pre></div></div></div>
 </main>
-<script src="../content.js"></script><script src="../assets/dsp.js"></script><script src="../assets/site.js"></script><script src="../assets/physionet-index.js"></script><script src="../assets/physionet.js"></script>
+<script src="../content.js"></script><script src="../assets/dsp.js"></script><script src="../assets/site.js?v=2"></script><script src="../assets/physionet-index.js"></script><script src="../assets/physionet.js"></script>
 <script>
 'use strict';
 const {$,el,download,copy,num,plot,link}=Lab,ALL=window.PHYSIONET;
@@ -64,7 +64,7 @@ function build(){const {segs,fs,label}=res,many=segs.length>1,col=c=>safe(c.name
  const rows=[(many?'segment,start_s,':'')+'time_s,'+segs[0].ch.map(col).join()];
  segs.forEach((s,k)=>{for(let i=0;i<n;i++)rows.push((many?`${k+1},${s.t0.toFixed(3)},`:'')+(i/fs).toFixed(6)+','+s.ch.map(c=>c.y[i].toPrecision(7)).join())});csv=rows.join('\n')+'\n';
  const t=$('ct').value,top=t==='u10'?1023:4095,id=DSP.ident(file).replace(/^_+/,''),U=id.toUpperCase(),lit=v=>{const s=v.toPrecision(7);return(/[.e]/.test(s)?s:s+'.0')+'f'},used=new Set();
- head=`// ${res.db.name} (${res.db.db}), PhysioNet. Label: ${label}. ${+fs.toPrecision(7)} Hz\n`+segs.map((s,k)=>`// Segment ${k}: record ${s.rec}, start ${s.t0.toFixed(3)} s`).join('\n')+`\n#ifndef ${U}_H\n#define ${U}_H\n\n#include <stdint.h>\n\n#define ${U}_LEN ${n}\n`+(many?`#define ${U}_COUNT ${segs.length}\n`:'');
+ head=Lab.stamp('//',`The data keeps the license of its database: https://physionet.org/content/${res.db.db}/`)+`// ${res.db.name} (${res.db.db}), PhysioNet. Label: ${label}. ${+fs.toPrecision(7)} Hz\n`+segs.map((s,k)=>`// Segment ${k}: record ${s.rec}, start ${s.t0.toFixed(3)} s`).join('\n')+`\n#ifndef ${U}_H\n#define ${U}_H\n\n#include <stdint.h>\n\n#define ${U}_LEN ${n}\n`+(many?`#define ${U}_COUNT ${segs.length}\n`:'');
  segs[0].ch.forEach((c,j)=>{let nm=`${id}_${safe(c.name)||'signal'}`;while(used.has(nm.toLowerCase()))nm+='_'+(j+1);used.add(nm.toLowerCase());
   let lo=Infinity,hi=-Infinity;for(const s of segs)for(const v of s.ch[j].y){if(v<lo)lo=v;if(v>hi)hi=v}
   const body=s=>{const d=s.ch[j].y.slice(0,n).map(v=>t==='f'?lit(v):Math.round((v-lo)/(hi-lo||1)*top)),r=[];for(let i=0;i<n;i+=8)r.push('    '+d.slice(i,i+8).join(', '));return r.join(',\n')};

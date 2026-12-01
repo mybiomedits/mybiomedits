@@ -23,6 +23,10 @@
   }
   const count = (...parts) => { try { const p = parts.join('/'); window.goatcounter?.count?.({ path: p, title: p, event: true }); } catch (e) { /* statistics must never break a tool */ } };
 
+  // Origin and license lines for generated source files. c: comment mark. data: license note for data that is not ours.
+  const stamp = (c = '//', data = '') => ['Generated at lab.yzd.my.id', `Generator: https://lab.yzd.my.id/tools/${page}.html`, 'Copyright (c) 2026 YazidLab', 'SPDX-License-Identifier: MIT',
+    'License text: https://lab.yzd.my.id/LICENSE.txt', ...(data ? ['The MIT license covers the code. ' + data] : [])].map(l => c + ' ' + l + '\n').join('') + '\n';
+
   function download(name, data, type = 'text/plain') {
     count('download', page, name.split('.').pop(), ...(page === 'filter-generator' ? [$('family').value, $('prec').value] : []));
     const u = URL.createObjectURL(new Blob([data], { type })), a = el('a', { href: u, download: name });
@@ -118,5 +122,5 @@
     if (!cols[0].length) throw new Error('No numeric rows found.');
     return { names: first.map((v, i) => head ? v.trim() : 'column ' + (i + 1)), cols, bad };
   }
-  window.Lab = { $, el, download, copy, num, live, count, plot, link, parseCSV, css };
+  window.Lab = { $, el, download, copy, num, live, count, stamp, plot, link, parseCSV, css };
 })();

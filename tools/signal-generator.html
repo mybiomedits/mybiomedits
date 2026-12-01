@@ -10,7 +10,7 @@
 <h3>CSV</h3><div class="bar"><button class="main" id="csv">Download .csv</button><button id="cc">Copy</button><span class="muted" id="ci"></span></div><pre id="cv" tabindex="0" aria-label="CSV preview" style="max-height:300px"></pre>
 <h3>C array</h3><div class="bar"><button class="main" id="h">Download .h</button><button id="hc">Copy</button><span class="muted" id="hi"></span></div><pre id="hv" tabindex="0" aria-label="C array preview" style="max-height:300px"></pre></div></div>
 </main>
-<script src="../content.js"></script><script src="../assets/dsp.js"></script><script src="../assets/site.js"></script>
+<script src="../content.js"></script><script src="../assets/dsp.js"></script><script src="../assets/site.js?v=2"></script>
 <script>
 'use strict';
 const {$,el,download,copy,num,live,plot,parseCSV}=Lab;
@@ -21,7 +21,7 @@ function show(id,info,text,name){ // long files are cut at a line end
  const n=text.length;$(info).textContent=`${name}, ${n<1024?n+' bytes':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB'}`}
 function makeCSV(){return 'time_s,'+kind+'\n'+y.map((v,i)=>(i/fs).toFixed(6)+','+v.toPrecision(7)).join('\n')+'\n'}
 function makeC(){const t=$('ct').value,top=t==='u10'?1023:4095,lo=y.reduce((a,b)=>Math.min(a,b)),hi=y.reduce((a,b)=>Math.max(a,b)),d=t==='f'?y.map(v=>{const s=v.toPrecision(7);return(/[.e]/.test(s)?s:s+'.0')+'f'}):y.map(v=>Math.round((v-lo)/(hi-lo||1)*top)),r=[];for(let i=0;i<d.length;i+=8)r.push('    '+d.slice(i,i+8).join(', '));
- return `// Synthetic ${kind}, ${fs} Hz${t==='f'?'':`, 0..${top} maps ${lo.toPrecision(6)}..${hi.toPrecision(6)}`}\n#include <stdint.h>\n#define ${kind.toUpperCase()}_LEN ${d.length}\nstatic const ${t==='f'?'float':'uint16_t'} ${kind}_data[${d.length}] = {\n${r.join(',\n')}\n};\n`}
+ return Lab.stamp()+`// Synthetic ${kind}, ${fs} Hz${t==='f'?'':`, 0..${top} maps ${lo.toPrecision(6)}..${hi.toPrecision(6)}`}\n#include <stdint.h>\n#define ${kind.toUpperCase()}_LEN ${d.length}\nstatic const ${t==='f'?'float':'uint16_t'} ${kind}_data[${d.length}] = {\n${r.join(',\n')}\n};\n`}
 live(['kind','fs','sec','bpm','freq','mains','mhz','wander','noise','seed','ct'],()=>{
  kind=$('kind').value;$('bpm').closest('label').hidden=!['ecg','ppg','resp','square'].includes(kind);$('freq').closest('label').hidden=kind!=='sine';
  fs=num('fs');const seconds=num('sec'),bpm=num('bpm'),n=fs*seconds;if(!(fs>0&&seconds>0&&n>=8&&n<=200000))throw new Error('Sampling rate × duration must be between 8 and 200,000 samples.');if(!(bpm>=1&&bpm<=300))throw new Error('Rate must be from 1 to 300 per minute.');

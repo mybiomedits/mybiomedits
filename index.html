@@ -8,7 +8,7 @@
 <h2 id="tools" style="margin-top:0">Tools</h2><ul class="list" id="toolList"></ul>
 <section id="hmi" hidden><h2>HMI</h2><ul class="list" id="hmiList"></ul></section>
 </main>
-<script src="content.js"></script><script src="assets/dsp.js"></script><script src="assets/site.js"></script><script>
+<script src="content.js"></script><script src="assets/dsp.js"></script><script src="assets/site.js?v=2"></script><script>
 const {$,el,css}=Lab,S=SITE,item=(h,href,t,...x)=>el('li',{},href?el('a',{href,textContent:h,...x[0]}):el('h3',{textContent:h}),...(t?[el('p',{textContent:t})]:[]),...x.slice(1));
 
 $('news').hidden=!S.announcements.length;S.announcements.forEach(a=>$('newsList').append(item(a.date,'',a.text)));
