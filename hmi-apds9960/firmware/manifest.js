@@ -1,5 +1,9 @@
 // made by simulator/run_all.py --compile
 window.FIRMWARE = {
+ "0000_tes_serial": {
+  "size": 389120,
+  "sha256": "7b29a2e19dd3ef26bcb2e4a13dbf5b5aa772c2497ed5e1c80b897173dee7d851"
+ },
  "000_scan_i2c": {
   "size": 389120,
   "sha256": "5a8fd196c16913fbc9b67d066977946df92abf692cc263b9c212a2f2272f9019"
@@ -62,7 +66,7 @@ window.FIRMWARE = {
  },
  "p09_rehab": {
   "size": 393216,
-  "sha256": "e69e863548f8e077b8b15e0d2847edf367080d60fbf4eaf5edb3243fbe7a0f84"
+  "sha256": "5ce5f11c408d87620aa24a6db5d356f348d05dd241ebd76aa7673b62ae62723d"
  },
  "p10_panel": {
   "size": 397312,

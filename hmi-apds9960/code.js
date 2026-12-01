@@ -58,17 +58,19 @@ function openCode(program) {
   $("kodePasang").dataset.install = program;
   openFile(files[0]);
 }
-for (const [name, title] of Object.entries(FIRMWARE_NAMES)) $("kodePilih").append(new Option(title, name));
-$("kodePilih").onchange = e => openCode(e.target.value);
-$("kodeTeks").oninput = () => {
-  const v = $("kodeTeks").value, k = codeKey(CODE.program, CODE.file);
-  if (v === original(CODE.program, CODE.file)) delete CODE.edits[k]; else CODE.edits[k] = v;
-  saveEdits(); marks();
-};
-$("kodeTeks").onscroll = () => { $("kodeNomor").scrollTop = $("kodeTeks").scrollTop; };
-$("kodeUnduh").onclick = () => download(CODE.file, [$("kodeTeks").value], "text/plain");
-$("kodeZip").onclick = () => download(CODE.program + ".zip", zip(projectFiles(CODE.program)), "application/zip");
-$("kodeSalin").onclick = async () => { try { await navigator.clipboard.writeText($("kodeTeks").value); $("kodeSalin").textContent = "Tersalin"; } catch (e) { $("kodeTeks").select(); $("kodeSalin").textContent = "Tekan Ctrl+C"; } setTimeout(() => { $("kodeSalin").textContent = "Salin"; }, 1500); };
-$("kodeBalik").onclick = () => { if (!confirm("Buang perubahan Anda pada " + CODE.file + "?")) return; delete CODE.edits[codeKey(CODE.program, CODE.file)]; saveEdits(); openFile(CODE.file); };
-document.addEventListener("click", e => { const b = e.target.closest("[data-code]"); if (b) { openCode(b.dataset.code); show("kode"); } });
-openCode(window.SOURCE[hash.get("kode")] ? hash.get("kode") : "000_scan_i2c");
+if (window.SOURCE) {
+  for (const [name, title] of Object.entries(FIRMWARE_NAMES)) $("kodePilih").append(new Option(title, name));
+  $("kodePilih").onchange = e => openCode(e.target.value);
+  $("kodeTeks").oninput = () => {
+    const v = $("kodeTeks").value, k = codeKey(CODE.program, CODE.file);
+    if (v === original(CODE.program, CODE.file)) delete CODE.edits[k]; else CODE.edits[k] = v;
+    saveEdits(); marks();
+  };
+  $("kodeTeks").onscroll = () => { $("kodeNomor").scrollTop = $("kodeTeks").scrollTop; };
+  $("kodeUnduh").onclick = () => download(CODE.file, [$("kodeTeks").value], "text/plain");
+  $("kodeZip").onclick = () => download(CODE.program + ".zip", zip(projectFiles(CODE.program)), "application/zip");
+  $("kodeSalin").onclick = async () => { try { await navigator.clipboard.writeText($("kodeTeks").value); $("kodeSalin").textContent = "Tersalin"; } catch (e) { $("kodeTeks").select(); $("kodeSalin").textContent = "Tekan Ctrl+C"; } setTimeout(() => { $("kodeSalin").textContent = "Salin"; }, 1500); };
+  $("kodeBalik").onclick = () => { if (!confirm("Buang perubahan Anda pada " + CODE.file + "?")) return; delete CODE.edits[codeKey(CODE.program, CODE.file)]; saveEdits(); openFile(CODE.file); };
+  document.addEventListener("click", e => { const b = e.target.closest("[data-code]"); if (b) { openCode(b.dataset.code); show("kode"); } });
+  openCode(window.SOURCE[hash.get("kode")] ? hash.get("kode") : "000_scan_i2c");
+}

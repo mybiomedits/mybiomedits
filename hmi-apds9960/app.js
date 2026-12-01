@@ -2,13 +2,13 @@
 let frozen = null;                        // screenshots: the recording stops at this time
 const now = () => frozen ?? performance.now() / 1000;
 const put = (id, text) => { if ($(id).textContent !== String(text)) $(id).textContent = text; };
-const TABS = { mulai: "Mulai", scan: "0. I2C scanner", dekat: "1. Kedekatan", cahaya: "2. Cahaya", warna: "3. Warna", gesture: "4. Gesture", proyek: "5. Gabungan", daftar: "10 Proyek", pasang: "Pasang program", kode: "Kode", uji: "Uji" };
-const PROGRAM = { mulai: "00", scan: "000", dekat: "01", cahaya: "02", warna: "03", gesture: "04", proyek: "05", daftar: "p01", pasang: "00", kode: "00", uji: "05" };
+const TABS = { mulai: "Mulai", serial: "Serial monitor", scan: "0. I2C scanner", dekat: "1. Kedekatan", cahaya: "2. Cahaya", warna: "3. Warna", gesture: "4. Gesture", proyek: "5. Gabungan", daftar: "10 Proyek", pasang: "Pasang program", kode: "Kode", uji: "Uji" };
+const PROGRAM = { mulai: "00", serial: "0000", scan: "000", dekat: "01", cahaya: "02", warna: "03", gesture: "04", proyek: "05", daftar: "p01", pasang: "00", kode: "00", uji: "05" };
 for (const id of Object.keys(PROJECTS)) PROGRAM[id] = id;
 const ARAH = { KANAN: "→", KIRI: "←", ATAS: "↑", BAWAH: "↓", "TIDAK JELAS": "?" };
 const KARTU = [["MERAH", "Panggil perawat", "#c22020"], ["HIJAU", "Makanan", "#1b7a1b"], ["BIRU", "Air minum", "#0f62ac"], ["KUNING", "Toilet", "#e0b000"]];
 
-let s, mode = "off", lastLine = 0, tab = "mulai";
+let s, mode = "off", lastLine = 0, lastData = 0, tab = "mulai";
 function reset() {
   s = { modules: {}, prox: null, near: false, progress: 0, lamp: false, nurse: "", light: null, bright: true, trace: [], rgb: null, pct: null, diff: 0, calibrated: false, card: false, guess: -1, picked: -1, cardText: "",
         page: 1, text: 100, gesture: "", open: null, image: 1, zoom: 1, cmd: "", history: [], u: {}, scanning: [], found: [], near10: -1, voice: !document.getElementById("p7v") || document.getElementById("p7v").checked };
@@ -42,6 +42,7 @@ function onLine(line) {
     if (p && p.value) p.value(f[2], n[3], changed || f[2] === "UCAP", n[1]);
   }
   else if (f[0] !== "G") return;
+  if ($("notice").textContent === NO_DATA) notice("");
   lastLine = now();
 }
 function note(t) { s.history.unshift(t); s.history.length = Math.min(8, s.history.length); s.histDirty = true; }
@@ -76,12 +77,27 @@ function onCommand(c) {
 
 // ------------------------------------------------------------------ connections: USB, Python bridge, recording
 let port = null, reader = null, writer = null, source = null, timer = null;
+const INCOMPLETE = "Sebagian file halaman gagal dimuat. Muat ulang halaman (Ctrl+F5).";
 function notice(t) { $("notice").textContent = t; $("notice").hidden = !t; }
+// The USB lines of the ESP32-C3: DTR=1 RTS=0 asks for download mode, both 0 cancels it, DTR=0 RTS=1 resets the chip.
+// Windows sends a change of RTS only together with DTR, so both are always set, RTS first.
+async function setLines(p, dtr, rts) {
+  await p.setSignals({ requestToSend: rts });
+  await p.setSignals({ dataTerminalReady: dtr });
+}
+const pause = ms => new Promise(r => setTimeout(r, ms));
+async function resetBoard(p) {                // start the program that is in flash
+  await setLines(p, false, false);
+  await pause(50);
+  await setLines(p, false, true);
+  await pause(150);
+  await setLines(p, false, false);
+}
 async function stopAll() {
   if (timer) { clearInterval(timer); timer = null; }
   if (source) { source.close(); source = null; }
   mode = "off";
-  if (port) { const p = port; port = null; if (reader) await reader.cancel().catch(() => {}); if (writer) { writer.releaseLock(); writer = null; } await p.close().catch(() => {}); }
+  if (port) { const p = port; port = null; await setLines(p, false, false).catch(() => {}); if (reader) await reader.cancel().catch(() => {}); if (writer) { writer.releaseLock(); writer = null; } await p.close().catch(() => {}); }
   $("usb").textContent = "Hubungkan USB"; $("py").textContent = "Lewat Python"; $("play").textContent = "Putar rekaman";
 }
 async function send(t) {
@@ -95,11 +111,25 @@ async function usb(chosen, quiet) {
   if (!p) try { p = await navigator.serial.requestPort(); } catch (e) { return false; }
   try { await p.open({ baudRate: 115200 }); }
   catch (e) { if (!quiet) notice("Port tidak dapat dibuka. Tutup Serial Monitor dan hmi_pc.py, atau pakai Lewat Python."); return false; }
-  notice(""); reset(); lastLine = 0; port = p; mode = "usb"; writer = p.writable.getWriter(); $("usb").textContent = "Putuskan USB";
+  notice(""); reset(); lastLine = lastData = 0; MON.partial = ""; monAdd("USB terhubung", "!"); port = p; mode = "usb"; writer = p.writable.getWriter(); $("usb").textContent = "Putuskan USB";
+  await setLines(p, false, false).catch(() => {});
   send("?");
   readPort(p);
+  watchStart(p);
   return true;
 }
+// connected but silent: reset the board once, then say what to do
+async function watchStart(p) {
+  await pause(2500);
+  if (port !== p || lastData) return;
+  await resetBoard(p).catch(() => {});
+  await pause(1200);
+  if (port !== p || lastData) return;
+  send("?");
+  await pause(1800);
+  if (port === p && !lastData && !(FIRMWARE_TAB[installed] === "gesture")) notice(NO_DATA);
+}
+const NO_DATA = "USB terhubung, tetapi board tidak mengirim data. Tekan RST pada board. Bila tetap kosong, cabut dan pasang lagi kabel USB, lalu pasang program lagi.";
 async function readPort(p) {
   let rest = "", failed = false;
   const dec = new TextDecoder();
@@ -109,9 +139,11 @@ async function readPort(p) {
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
+        lastData = now(); MON.bytes += value.length; MON.dirty = true;
         const parts = (rest + dec.decode(value, { stream: true })).split("\n");
         rest = parts.pop().slice(-500);
-        parts.forEach(onLine);
+        parts.forEach(rx);
+        MON.partial = rest;
       }
       failed = true;
     } catch (e) { failed = e.name === "NetworkError"; }
@@ -125,17 +157,18 @@ async function python() {
   reset(); lastLine = 0; mode = "py"; $("py").textContent = "Putuskan Python";
   source = new EventSource("http://127.0.0.1:8765/events");
   source.onopen = () => { notice(""); send("?"); };
-  source.onmessage = e => onLine(JSON.parse(e.data));
+  source.onmessage = e => rx(JSON.parse(e.data));
   source.onerror = () => notice("Aplikasi Python belum menjawab. Jalankan python hmi_pc.py di komputer ini.");
 }
 async function play(id) {
+  if (!window.DEMO) return notice(INCOMPLETE);
   if (timer) return stopAll();
   await stopAll();
   reset(); mode = "play"; $("play").textContent = "Hentikan";
   const rows = window.DEMO[id || PROGRAM[tab]];
   let i = 0, t0 = now();
   timer = setInterval(() => {
-    while (i < rows.length && rows[i][0] <= now() - t0) onLine(rows[i++][1]);
+    while (i < rows.length && rows[i][0] <= now() - t0) rx(rows[i++][1]);
     if (i >= rows.length && now() - t0 > rows[rows.length - 1][0] + 2) { i = 0; t0 = now(); reset(); }
   }, 20);
 }
@@ -203,8 +236,9 @@ function drawLight() {
   pts.forEach((p, i) => (i ? g.lineTo(W - (end - p[0]) / 12 * W, y(p[2])) : g.moveTo(W - (end - p[0]) / 12 * W, y(p[2])))); g.stroke(); g.lineWidth = 1;
 }
 function frame() {
-  const fresh = mode !== "off" && lastLine && now() - lastLine < 1.5, quiet = tab === "gesture";   // program 04 is silent between gestures
+  const fresh = mode !== "off" && lastLine && now() - lastLine < (tab === "scan" ? 6 : 1.5), quiet = tab === "gesture";   // program 04 is silent between gestures
   const text = mode === "off" ? "TIDAK TERHUBUNG" : fresh || (quiet && lastLine) ? "TERHUBUNG" : lastLine ? "DATA TERPUTUS" : "MENUNGGU DATA";
+  if (tab === "serial") { drawMonitor(); if (mode !== "off") { const live = lastData && now() - lastData < 3; put("status", live ? "TERHUBUNG" : lastData ? "TIDAK ADA DATA BARU" : "MENUNGGU DATA"); $("status").className = live ? "ok" : ""; return; } }
   put("status", text); $("status").className = text === "TERHUBUNG" ? "ok" : text === "DATA TERPUTUS" ? "bad" : "";
   if (tab === "mulai") {
     for (const li of $("modules").children) { const v = s.modules[li.dataset.m], b = li.lastChild; b.textContent = v === undefined || !fresh ? "---" : v === true ? "ADA" : v === false ? "TIDAK ADA" : v; b.className = v === true ? "ok" : v === false ? "no" : ""; }
@@ -245,7 +279,10 @@ function drawScan(fresh) {
   [...$("scanGrid").children].forEach((d, a) => { d.className = known && s.found.includes(a) ? (a === 0x39 ? "on good" : "on") : a < 1 || a > 126 ? "off" : ""; });
   put("scanSda", known ? (s.u.SDA ? "ADA" : "TIDAK ADA") : "---"); put("scanScl", known ? (s.u.SCL ? "ADA" : "TIDAK ADA") : "---");
   put("scanList", known ? s.found.map(a => hex(a) + " " + (I2C[a] || "")).join(", ") || "tidak ada" : "---");
-  const [t, c, why] = !known ? ["---", "", "Pasang program scanner, lalu hubungkan USB."]
+  const [t, c, why] = mode === "off" ? ["BELUM TERHUBUNG", "", "Tekan Hubungkan USB. Bila scanner belum ada di board, tekan Pasang program."]
+    : !lastLine ? ["MENUNGGU DATA", "shut", "Board belum mengirim data. Tunggu 5 detik. Bila tetap, tekan RST pada board, atau tekan Pasang program."]
+    : !fresh ? ["DATA TERPUTUS", "alarm", "Board berhenti mengirim. Periksa kabel USB, lalu tekan RST."]
+    : !known ? ["BUKAN SCANNER", "shut", "Board berisi program lain. Tekan Pasang program."]
     : ok ? ["APDS-9960 DITEMUKAN", "open", "Kabel benar. Lanjutkan dengan program 00 Cek sensor pada tab Mulai."]
     : s.u.TUKAR ? ["SDA DAN SCL TERTUKAR", "alarm", "Tukar kedua kabel: SDA ke GPIO6 dan SCL ke GPIO7."]
     : !s.u.SDA && !s.u.SCL ? ["TIDAK ADA PULL-UP", "alarm", "Kedua jalur tidak ditarik ke 3,3 V. Periksa kabel VCC ke 3V3, GND, SDA, dan SCL."]
@@ -275,7 +312,7 @@ function show(id) {
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.id === id));
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === (PROJECTS[id] ? "daftar" : id)));
   if (mode === "play") stopAll().then(() => play());
-  s.histDirty = true;
+  s.histDirty = MON.dirty = true;
 }
 for (const [id, t] of Object.entries(TABS)) { const b = document.createElement("button"); b.textContent = t; b.dataset.t = id; b.setAttribute("role", "tab"); b.onclick = () => show(id); $("tabs").append(b); }
 KARTU.forEach(([name, text, color], i) => {
@@ -295,11 +332,12 @@ if (!("serial" in navigator)) { $("usb").disabled = true; notice("Browser ini ti
 const hash = new URLSearchParams(location.hash.slice(1));
 show($(hash.get("tab")) && $(hash.get("tab")).classList.contains("tab") ? hash.get("tab") : "mulai");
 if (hash.get("shot")) document.body.classList.add("shot");
-if (hash.get("at")) {
+if (hash.get("at") && window.DEMO) {
   mode = "play";
-  for (const [t, line] of window.DEMO[PROGRAM[tab]]) if (t <= Number(hash.get("at"))) { frozen = 100 + t; onLine(line); }
+  for (const [t, line] of window.DEMO[PROGRAM[tab]]) if (t <= Number(hash.get("at"))) { frozen = 100 + t; rx(line); }
   frozen = 100 + Number(hash.get("at")); frame();
 } else if (hash.get("play")) play();
 if (hash.get("python")) python();
 table();
+if (!window.DEMO || !window.FIRMWARE || !window.SOURCE) notice(INCOMPLETE);
 setInterval(frame, 40);

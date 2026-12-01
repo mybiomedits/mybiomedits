@@ -1,8 +1,8 @@
 "use strict";
 // Writes a precompiled program to the ESP32-C3 over Web Serial. vendor/esptool-js.js is Espressif's esptool-js 0.7.1 (Apache-2.0).
-const FIRMWARE_NAMES = { "000_scan_i2c": "0. I2C scanner (langkah pertama)", "00_cek_sensor": "Cek sensor", "01_dekat": "1. Kedekatan", "02_cahaya": "2. Cahaya", "03_warna": "3. Warna", "04_gesture": "4. Gesture", "05_gabungan": "5. Gabungan" };
+const FIRMWARE_NAMES = { "0000_tes_serial": "Tes serial (langkah pertama)", "000_scan_i2c": "0. I2C scanner", "00_cek_sensor": "Cek sensor", "01_dekat": "1. Kedekatan", "02_cahaya": "2. Cahaya", "03_warna": "3. Warna", "04_gesture": "4. Gesture", "05_gabungan": "5. Gabungan" };
 for (const [id, p] of Object.entries(PROJECTS)) FIRMWARE_NAMES[p.file] = "Proyek " + +id.slice(1) + ": " + p.title;
-const FIRMWARE_TAB = { "000_scan_i2c": "scan", "00_cek_sensor": "mulai", "01_dekat": "dekat", "02_cahaya": "cahaya", "03_warna": "warna", "04_gesture": "gesture", "05_gabungan": "proyek" };
+const FIRMWARE_TAB = { "0000_tes_serial": "serial", "000_scan_i2c": "scan", "00_cek_sensor": "mulai", "01_dekat": "dekat", "02_cahaya": "cahaya", "03_warna": "warna", "04_gesture": "gesture", "05_gabungan": "proyek" };
 for (const [id, p] of Object.entries(PROJECTS)) FIRMWARE_TAB[p.file] = id;
 
 // MD5, because the chip reports the MD5 of what it stored and browsers have no MD5
@@ -27,7 +27,7 @@ function md5(bytes) {
   return [...new Uint8Array(out.buffer)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
 
-let installing = false;
+let installing = false, installed = "";
 function progress(text, pct, kind) {
   $("pasangText").textContent = text; $("pasangText").className = kind || "";
   if (pct !== null) $("pasangBar").value = pct;
@@ -35,7 +35,7 @@ function progress(text, pct, kind) {
 async function firmware(name) {
   const r = await fetch("firmware/" + name + ".bin", { cache: "no-cache" });
   if (!r.ok) throw new Error("File program tidak ditemukan (" + r.status + ").");
-  const data = new Uint8Array(await r.arrayBuffer()), want = window.FIRMWARE[name];
+  const data = new Uint8Array(await r.arrayBuffer()), want = (window.FIRMWARE || {})[name];
   const sum = [...new Uint8Array(await crypto.subtle.digest("SHA-256", data))].map(x => x.toString(16).padStart(2, "0")).join("");
   if (!want || data.length !== want.size || sum !== want.sha256) throw new Error("File program rusak atau versinya berbeda. Muat ulang halaman, lalu coba lagi.");
   return data;
@@ -66,7 +66,8 @@ async function install(name) {
     });
     progress("Terpasang dan sudah diperiksa. Memulai program.", 100);
     ok = true;
-    await loader.after("hard_reset").catch(e => log(String(e)));
+    log("Memulai program.");
+    await resetBoard(device).catch(e => log(String(e)));      // esptool-js 0.7.1 only releases RTS, which does not reset this chip
   } catch (e) {
     log(String(e));
     const m = String(e.message || e);
@@ -76,11 +77,18 @@ async function install(name) {
   if (transport) await transport.disconnect().catch(() => {});
   installing = false; $("pasangTutup").disabled = false;
   if (!ok) { $("pasangUlang").hidden = false; $("pasangUlang").onclick = () => install(name); return; }
+  installed = name;
   show(FIRMWARE_TAB[name]);
   // the USB port of the ESP32-C3 may disappear for a moment during the reset
   for (let i = 0; i < 6; i++) {
-    await new Promise(r => setTimeout(r, 1000));
-    if (await usb(device, true)) { progress("Terpasang. Halaman sudah terhubung.", 100, "ok"); return; }
+    await pause(1000);
+    if (!await usb(device, true)) continue;
+    progress("Terpasang. Menunggu data dari board.", 100);
+    for (let k = 0; k < 60 && !lastLine && port === device; k++) await pause(100);
+    if (lastLine) progress("Terpasang. Board mengirim data.", 100, "ok");
+    else if (name === "04_gesture") progress("Terpasang. Ayunkan tangan di atas sensor.", 100, "ok");
+    else progress("Terpasang, tetapi board belum mengirim data. Tekan RST pada board. Bila tetap kosong, cabut dan pasang lagi USB, lalu tekan Hubungkan USB. Bila hanya program ini yang kosong, periksa kabel dengan I2C scanner.", 100, "no");
+    return;
   }
   progress("Terpasang. Tekan RST pada board, tutup jendela ini, lalu tekan Hubungkan USB.", 100, "ok");
 }

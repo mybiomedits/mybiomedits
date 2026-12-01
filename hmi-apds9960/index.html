@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8765; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>Antarmuka Tanpa Sentuh</title>
-<link rel="stylesheet" href="style.css?v=9e63e3fe">
+<link rel="stylesheet" href="style.css?v=80dfa4de">
 </head>
 <body>
 <header>
@@ -28,7 +28,8 @@
       <div class="card">
         <h2>Memulai</h2>
         <ol>
-          <li>Rakit rangkaian, hubungkan USB-C, lalu pasang I2C scanner untuk memeriksa kabel: <button class="primary" data-install="000_scan_i2c">Pasang</button></li>
+          <li>Hubungkan USB-C, lalu pasang tes serial untuk memeriksa USB (tanpa sensor): <button class="primary" data-install="0000_tes_serial">Pasang</button></li>
+          <li>Rakit rangkaian, lalu pasang I2C scanner untuk memeriksa kabel: <button class="primary" data-install="000_scan_i2c">Pasang</button></li>
           <li>Bila alamat 0x39 ditemukan, pasang program cek sensor: <button class="primary" data-install="00_cek_sensor">Pasang</button> Program lain ada di tab <b>Pasang program</b>.</li>
           <li>Pakai Chrome atau Edge di komputer, dan tutup Serial Monitor.</li>
           <li>Tekan <b>Hubungkan USB</b>. Bila aplikasi Python <code>hmi_pc.py</code> sedang memakai USB, tekan <b>Lewat Python</b>.</li>
@@ -36,6 +37,18 @@
         <p class="hint">Data tidak dikirim ke internet.</p>
       </div>
     </div>
+  </section>
+  <section id="serial" class="tab"><p class="bar tools"><button class="primary" data-install="0000_tes_serial">Pasang tes serial</button><button data-code="0000_tes_serial">Lihat kode</button></p>
+    <div class="two"><div class="card">
+      <div class="bar"><button id="monJeda">Jeda</button><button id="monHapus">Bersihkan</button><button id="monSimpan">Simpan teks</button><button id="monReset" disabled>Reset board</button>
+        <label><input type="checkbox" id="monWaktu" checked> Waktu</label><label><input type="checkbox" id="monIkut" checked> Ikuti baris terakhir</label><input id="monCari" placeholder="Saring baris" aria-label="Saring baris" size="14"></div>
+      <pre id="monLog" tabindex="0" aria-label="Teks dari board"></pre>
+      <form id="monForm" class="bar"><input id="monTeks" disabled placeholder="Teks untuk board" aria-label="Teks untuk board" maxlength="200" autocomplete="off"><select id="monAkhir" aria-label="Akhir baris"><option value="lf">Baris baru (LF)</option><option value="crlf">CR dan LF</option><option value="cr">CR</option><option value="none">Tanpa akhir</option></select><button id="monKirim" class="primary" disabled>Kirim</button></form>
+      <p class="hint" id="monInfo"></p></div>
+      <div class="card"><p class="label">Diterima</p><p class="mid" id="monLaju">---</p><p class="hint" id="monJumlah"></p><p class="label">Balasan tes serial</p><p class="mid" id="monBalas">---</p>
+        <h2>Tes serial</h2><ol class="steps2"><li>Pasang tes serial. LED pada board berkedip.</li><li>Setiap detik muncul "Halo dari ESP32-C3".</li><li>Ketik <b>Halo ESP</b>, lalu tekan Kirim. Board membalas "Diterima 8 huruf: Halo ESP".</li></ol>
+        <p class="hint">LED berkedip tetapi tidak ada teks: masalah pada kabel data atau port. LED tidak berkedip: program tidak berjalan, tekan RST.</p>
+        <p class="hint">Baud rate tidak berpengaruh, karena USB ESP32-C3 langsung berada di dalam chip.</p></div></div>
   </section>
   <section id="scan" class="tab"><p class="bar tools"><button class="primary" data-install="000_scan_i2c">Pasang program</button><button data-code="000_scan_i2c">Lihat kode</button></p>
     <div class="two"><div class="card"><p class="lock big2" id="scanS">---</p><p class="mid" id="scanWhy"></p><div id="scanGrid"></div></div>
@@ -98,12 +111,13 @@
 </main>
 <dialog id="pasangDialog"><h2 id="pasangJudul"></h2><p id="pasangText" role="status"></p><progress id="pasangBar" max="100" value="0"></progress>
   <details><summary>Rincian</summary><pre id="pasangLog"></pre></details><p class="bar"><button id="pasangUlang" class="primary" hidden>Coba lagi</button><button id="pasangTutup">Tutup</button></p></dialog>
-<script src="demo_data.js?v=43a1728f"></script>
-<script src="firmware/manifest.js?v=1ed7c7a8"></script>
-<script src="arduino/source.js?v=eb279cee"></script>
+<script src="demo_data.js?v=fc0631a7"></script>
+<script src="firmware/manifest.js?v=49f88aa6"></script>
+<script src="arduino/source.js?v=e47a0ff7"></script>
 <script src="projects.js?v=89094cd4"></script>
-<script src="app.js?v=15263caa"></script>
-<script src="install.js?v=d5b66408"></script>
-<script src="code.js?v=0305b65b"></script>
+<script src="monitor.js?v=2ec68ed9"></script>
+<script src="app.js?v=71036eb5"></script>
+<script src="install.js?v=3778e355"></script>
+<script src="code.js?v=81e18a09"></script>
 </body>
 </html>
