@@ -53,7 +53,7 @@ $('get').onclick=async()=>{const me=++run;$('err').textContent='';
   if(total>1e6)throw new Error('This is more than 1,000,000 values. Choose fewer segments, fewer signals or a shorter length.');
   $('get').disabled=true;const segs=[];
   for(const w of list){$('status').textContent=`Reading segment ${segs.length+1} of ${list.length} from PhysioNet...`;const s=await PN.load(db,w,names);if(me!==run)return;segs.push({...s,w,rec:db.records[w.rec][0],t0:s.start/PN.fsOf(db,w.rec),covers:covers(w)})}
-  res={...meta,segs,fs:segs[0].fs,fewer:list.length<count};render()}
+  Lab.count?.('segments',db.db.split('/')[0]);res={...meta,segs,fs:segs[0].fs,fewer:list.length<count};render()}
  catch(e){if(me===run){$('err').textContent=e.message;$('status').textContent=res?'Showing the previous result.':'No segment loaded yet.'}}
  finally{if(me===run)$('get').disabled=!W.length}};
 const safe=s=>s.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');

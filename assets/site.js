@@ -15,11 +15,21 @@
     crumbs.setAttribute('aria-label', 'Breadcrumb'); document.querySelector('main').prepend(crumbs);
   }
 
+  // Visitor statistics (GoatCounter, no cookies), only on the real site. Events carry an action name, never user data.
+  const page = location.pathname.split('/').pop().replace('.html', '') || 'index';
+  if (S.goatcounter && location.hostname === 'lab.yzd.my.id') {
+    window.goatcounter = { path: p => p.replace(/index\.html$/, '') };
+    const s = el('script', { async: true, src: 'https://gc.zgo.at/count.js' }); s.dataset.goatcounter = `https://${S.goatcounter}.goatcounter.com/count`; document.head.append(s);
+  }
+  const count = (...parts) => { try { const p = parts.join('/'); window.goatcounter?.count?.({ path: p, title: p, event: true }); } catch (e) { /* statistics must never break a tool */ } };
+
   function download(name, data, type = 'text/plain') {
+    count('download', page, name.split('.').pop(), ...(page === 'filter-generator' ? [$('family').value, $('prec').value] : []));
     const u = URL.createObjectURL(new Blob([data], { type })), a = el('a', { href: u, download: name });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
   }
   async function copy(text, btn) {
+    count('copy', page);
     let ok = true;
     try { await navigator.clipboard.writeText(text); } catch (e) { ok = false; }
     const t = btn.dataset.t = btn.dataset.t || btn.textContent;
@@ -108,5 +118,5 @@
     if (!cols[0].length) throw new Error('No numeric rows found.');
     return { names: first.map((v, i) => head ? v.trim() : 'column ' + (i + 1)), cols, bad };
   }
-  window.Lab = { $, el, download, copy, num, live, plot, link, parseCSV, css };
+  window.Lab = { $, el, download, copy, num, live, count, plot, link, parseCSV, css };
 })();

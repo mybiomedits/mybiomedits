@@ -3,6 +3,7 @@ window.SITE = {
   title: 'YazidLab',
   intro: 'Low-Power Edge AI for Biomedical Signals & Systems',
   subline: 'Efficient on-device AI for biosignals, medical imaging, and low-power smart sensing.',
+  goatcounter: 'mylabsite1', // visitor statistics: code at goatcounter.com
   announcements: [
     // { date: '2027-01-15', text: 'Week 1 slides are available.' },
   ],
