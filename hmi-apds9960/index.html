@@ -6,8 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' http://127.0.0.1:8765; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="../assets/icon.svg?v=yzd">
 <title>Antarmuka Tanpa Sentuh</title>
-<link rel="preload" href="bundle.js?v=38641c46" as="script">
-<link rel="stylesheet" href="style.css?v=7d1596a0">
+<link rel="preload" href="bundle.js?v=ad9730f4" as="script">
+<link rel="stylesheet" href="style.css?v=f1ee09b3">
 </head>
 <body>
 <!-- SITE-HEADER:BEGIN  Website manager: put the site header between these two markers. style.css already styles header.top as on the other pages:
@@ -78,10 +78,10 @@
     <div class="card mulaiInfo"><h2>Mulai di sini</h2>
       <p>Halaman ini memandu Anda membuat interface tanpa sentuh: gerakan tangan, jarak, warna, dan cahaya menjadi input PC. Pengalaman memprogram tidak diperlukan, karena semua program dapat di-upload langsung dari browser.</p>
       <div class="two even"><div><h3>Yang diperlukan</h3><ul><li>Board ESP32-C3 SuperMini (mikrokontroller yang menjalankan program)</li><li>Modul APDS-9960 (sensor gesture, proximity, warna, dan cahaya)</li><li>Breadboard dan empat kabel jumper</li><li>Kabel USB-C yang membawa data</li><li>Komputer dengan Chrome atau Edge</li></ul></div>
-      <div><h3>Urutan</h3><ol><li>Rakit kabel seperti gambar di atas.</li><li><b>Serial monitor</b>: periksa hubungan board dan PC.</li><li><b>I2C scanner</b>: periksa kabel sensor.</li><li><b>Cek sensor</b>, lalu langkah 1 sampai 5 untuk mempelajari fungsi sensor.</li><li>Pilih salah satu dari 10 proyek aplikasi.</li></ol></div></div>
+      <div><h3>Urutan</h3><ol><li>Rakit kabel seperti gambar di atas.</li><li><b>Serial monitor</b>: periksa hubungan board dan PC.</li><li><b>I2C scanner</b>: periksa kabel sensor.</li><li><b>Cek sensor</b>, lalu langkah 1 sampai 5 untuk mempelajari fungsi sensor.</li><li>Pilih salah satu dari 11 proyek aplikasi.</li></ol></div></div>
       <p class="hint">Belum punya board? Buka salah satu langkah, lalu tekan <b>Demo/Simulasi</b>.</p>
       <details><summary>Istilah dasar</summary><dl><dt>Board</dt><dd>papan elektronik berisi chip ESP32-C3. Program di-upload ke board dan tetap tersimpan walaupun listrik dicabut.</dd>
-        <dt>Sensor</dt><dd>komponen yang mengubah keadaan fisik, misalnya cahaya, menjadi angka.</dd><dt>Pin, 3V3, GND, dan GPIO</dt><dd>pin adalah kaki sambungan. 3V3 memberi listrik 3,3 V, GND adalah acuan 0 V, dan GPIO (general-purpose input/output) adalah pin yang diatur program.</dd>
+        <dt>Sensor</dt><dd>komponen yang mengubah besaran fisik, misalnya cahaya, menjadi angka.</dd><dt>Pin, 3V3, GND, dan GPIO</dt><dd>pin adalah kaki sambungan. 3V3 memberi listrik 3,3 V, GND adalah acuan 0 V, dan GPIO (general-purpose input/output) adalah pin yang diatur program.</dd>
         <dt>Breadboard</dt><dd>papan untuk merangkai tanpa solder. Lima lubang pada satu kolom di tiap sisi saling terhubung.</dd>
         <dt>Tombol RST dan BOOT</dt><dd>RST (reset) menjalankan program dari awal. BOOT dipakai bila upload gagal: tahan BOOT, tekan RST sebentar, lalu lepaskan BOOT.</dd>
         <dt>Port serial atau port COM</dt><dd>nama sambungan USB di PC, misalnya COM5. Satu port hanya dapat dipakai satu program pada satu waktu.</dd>
@@ -148,14 +148,15 @@
       <div class="card"><p class="lock" id="kunci">---</p><p class="label">Perintah</p><p class="mid" id="cmd">---</p><p class="label">Gambar</p><p class="mid" id="nomor">1 / 12</p>
         <p class="label">Hold</p><progress id="dwell" max="100" value="0"></progress><ol id="riwayat"></ol></div>
     </div>
+    <p class="hint" id="ctCara"></p>
     <p class="hint">CT: Visible Human Project, courtesy of the U.S. National Library of Medicine.</p>
   </div></div></section>
-  <section id="daftar" class="tab"><h2>10 proyek aplikasi</h2>
+  <section id="daftar" class="tab"><h2>11 proyek aplikasi</h2>
     <div class="card bedaInfo"><p><b>Apa bedanya dengan langkah 1 sampai 5?</b></p>
-      <table><thead><tr><th></th><th>Langkah 1 sampai 5: belajar fungsi sensor</th><th>10 proyek: membuat aplikasi</th></tr></thead><tbody>
+      <table><thead><tr><th></th><th>Langkah 1 sampai 5: belajar fungsi sensor</th><th>11 proyek: membuat aplikasi</th></tr></thead><tbody>
       <tr><td>Tujuan</td><td>Memahami cara kerja sensor</td><td>Menyelesaikan masalah pengguna tertentu</td></tr>
       <tr><td>Isi</td><td>Satu fungsi per langkah (proximity, cahaya, warna, gesture), lalu digabung pada langkah 5</td><td>Satu atau beberapa fungsi dalam satu aplikasi lengkap, misalnya tombol panggil perawat</td></tr>
-      <tr><td>Contoh</td><td>1. Proximity: mengenali tangan yang mendekat</td><td>Proyek 2, 3, 4, dan 8 memakai proximity untuk empat kebutuhan yang berbeda</td></tr>
+      <tr><td>Contoh</td><td>1. Proximity: mengenali tangan yang mendekat</td><td>Proyek 2, 3, 4, 8, dan 11 memakai proximity untuk lima kebutuhan yang berbeda</td></tr>
       <tr><td>Urutan</td><td>Kerjakan berurutan</td><td>Pilih yang menarik, setelah mempelajari fungsi sensor yang dipakainya</td></tr></tbody></table></div>
     <p class="hint">Pilih satu proyek. Fungsi sensor yang dipakai tertulis pada tiap kartu.</p><div id="daftarKartu"></div></section>
   <section id="pasang" class="tab"><div class="dock"></div><div class="card"><h2>Upload program dari browser</h2>
@@ -193,7 +194,7 @@
   <p>Satu port USB hanya dapat dibuka satu program. Karena itu aplikasi Python yang membuka port, lalu meneruskan data ke halaman ini lewat alamat <code>127.0.0.1:8765</code> (PC ini sendiri, bukan internet).</p>
   <table class="pyTable"><thead><tr><th></th><th>Hubungkan USB</th><th>Aplikasi Python</th></tr></thead><tbody><tr><td>Yang dipasang</td><td>Tidak ada</td><td>Python 3 dan pyserial (library untuk membuka port USB)</td></tr><tr><td>Menampilkan data</td><td>Ya</td><td>Ya</td></tr><tr><td>Mengontrol program lain</td><td>Tidak</td><td>Ya, di Windows</td></tr><tr><td>Merekam CSV (tabel teks)</td><td>Tidak (Save log menyimpan teks)</td><td>Semua data</td></tr><tr><td>Meng-upload program ke board</td><td>Ya</td><td>Tidak. Putuskan aplikasi Python dahulu.</td></tr></tbody></table>
   <h3>Setup 1: instalasi paket</h3>
-  <p>Python dan VS Code diasumsikan sudah terinstall pada PC yang digunakan. Bila belum, install <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a> (centang <b>Add python.exe to PATH</b>) dan <a href="https://code.visualstudio.com/download" target="_blank" rel="noopener">VS Code</a> beserta extension Python dari Microsoft. Di VS Code, buka terminal dengan menu Terminal, New Terminal. Buat folder proyek dan virtual environment (.venv, tempat library Python khusus untuk proyek ini), lalu instal pyserial di terminal VS Code (PowerShell). tkinter sudah termasuk dalam instalasi Python.</p>
+  <p>Python dan VS Code diasumsikan sudah terinstall pada PC yang digunakan. Bila belum, install <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a> (centang <b>Add python.exe to PATH</b>) dan <a href="https://code.visualstudio.com/download" target="_blank" rel="noopener">VS Code</a> beserta extension Python dari Microsoft. Di VS Code, buka terminal dengan menu Terminal, New Terminal. Buat folder proyek dan virtual environment (.venv, tempat library Python khusus untuk proyek ini), lalu instal pyserial di terminal VS Code (PowerShell).</p>
   <pre class="ps">PS C:\&gt; mkdir hmi_app
 PS C:\&gt; cd hmi_app
 PS C:\hmi_app&gt; python -m venv .venv
@@ -212,13 +213,13 @@ PS C:\hmi_app&gt; .venv\Scripts\Activate.ps1
   <h3>Menjalankan</h3>
   <ol><li>Tekan <b>Putuskan USB</b> di halaman ini bila browser terhubung ke USB, dan tutup juga program lain yang mungkin mengakses port serial (misalnya Serial Monitor pada Arduino IDE).</li>
     <li>Aktifkan .venv bila terminalnya baru, lalu jalankan: <pre class="ps">(.venv) PS C:\hmi_app&gt; python hmi_pc.py</pre></li>
-    <li>Di window aplikasi, pilih port COM (nama sambungan USB, misalnya COM5), lalu tekan <b>Hubungkan</b>. Tanpa board, pilih <b>Rekaman</b>.</li>
+    <li>Di window aplikasi, pilih port COM (nama sambungan USB, misalnya COM5), lalu tekan <b>Hubungkan</b>. Jika tidak memiliki board, pilih <b>Demo/Simulasi</b>.</li>
     <li>Tekan <b>Sambungkan</b> di bawah. Bila browser meminta izin mengakses local network atau aplikasi di perangkat ini, pilih <b>Izinkan</b>.</li></ol>
   <p class="bar"><button id="pySambung" class="primary">Sambungkan</button><span id="pyStatus" role="status"></span></p>
   <details><summary>Lihat kode Python</summary><div id="pyFiles" role="tablist"></div><pre id="pyKode" tabindex="0" aria-label="Kode Python"></pre></details>
 </dialog>
 <dialog id="pasangDialog"><h2 id="pasangJudul"></h2><p id="pasangText" role="status"></p><progress id="pasangBar" max="100" value="0"></progress>
   <details><summary>Rincian</summary><pre id="pasangLog"></pre></details><p class="bar"><button id="pasangUlang" class="primary" hidden>Coba lagi</button><button id="pasangTutup">Tutup</button></p></dialog>
-<script src="bundle.js?v=38641c46"></script>
+<script src="bundle.js?v=ad9730f4"></script>
 </body>
 </html>

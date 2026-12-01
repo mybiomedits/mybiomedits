@@ -30,11 +30,11 @@ window.FIRMWARE = {
  },
  "05_gabungan": {
   "size": 393216,
-  "sha256": "7e3553a88557889beba5e384b8ec00224fde263ded2c754f2d6cb81213024723"
+  "sha256": "a019a6c8f0306fa242684eea9685d0290a534d385d4a9a20aee37509b55cf821"
  },
- "p01_ct": {
+ "p01_checklist": {
   "size": 393216,
-  "sha256": "3e4874bf52376a4534c05963520746196d118f0835ca463be9cb903a039d5072"
+  "sha256": "3a80752dd866d52615e730466d7b4304c5c6f993f28c31c254ada69ffc191e6a"
  },
  "p02_perawat": {
   "size": 389120,
@@ -42,7 +42,7 @@ window.FIRMWARE = {
  },
  "p03_nyeri": {
   "size": 389120,
-  "sha256": "b36a5cf215bd6174bbd2bfe6ebacbd9656d5ae1904612085fc14a9d4e73bad2f"
+  "sha256": "eab231640c5c1dd48b04a2aa06acf1bd74315000df4b433259e21741a6b65461"
  },
  "p04_cuci": {
   "size": 389120,
@@ -66,10 +66,14 @@ window.FIRMWARE = {
  },
  "p09_rehab": {
   "size": 393216,
-  "sha256": "5d2f0157753d93d7c6e45df2c9432c6133a442e69847d680569199f1a302a3eb"
+  "sha256": "750f03bf4e0c6adaba19b9ca6bef0cd0ae961a69bb0ccb655d1be3326814d467"
  },
  "p10_panel": {
   "size": 397312,
-  "sha256": "ba40848737e65960149a5f9951dc02b74f3e319be26a146d45548de6c3ff43fd"
+  "sha256": "05bf8f071c6bd84483ddc3c66d2a65ce15f1f1237cf681f68c81511c1d73bcbd"
+ },
+ "p11_game": {
+  "size": 389120,
+  "sha256": "67db2ac501128230bac0a394727f35af4b20fbc2b2a57b1f314fd8be74f671a1"
  }
 };
