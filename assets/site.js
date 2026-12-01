@@ -4,6 +4,7 @@
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const home = root + 'index.html';
   const brand = el('a', { href: home }); brand.append(el('b', { textContent: S.title })); const tag = el('span', { className: 'tagline', textContent: S.intro });
+  if (S.subline) tag.append(el('br'), el('small', { className: 'muted', textContent: S.subline }));
   document.body.prepend(el('header', { className: 'top' }, el('div', { className: 'wrap' }, brand, tag,
     el('nav', {}, ...[['tools', 'Tools']].map(([h, t]) => el('a', { href: home + '#' + h, textContent: t }))))));
 

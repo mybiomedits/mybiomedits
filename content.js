@@ -1,7 +1,8 @@
 /* EDIT THIS FILE to update the home page. Empty fields and empty lists are not shown. */
 window.SITE = {
   title: 'YazidLab',
-  intro: 'low power edge AI for biomedical systems',
+  intro: 'Low-Power Edge AI for Biomedical Signals & Systems',
+  subline: 'Efficient on-device AI for biosignals, medical imaging, and low-power smart sensing.',
   announcements: [
     // { date: '2027-01-15', text: 'Week 1 slides are available.' },
   ],
