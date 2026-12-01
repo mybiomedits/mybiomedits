@@ -1,6 +1,6 @@
 "use strict";
 // Large files are loaded after the page is visible: need(file) gives a promise that is ready when the file has run.
-const VERSION = {"demo_data.js": "?v=742767fd", "arduino/source.js": "?v=3d1e3b2e", "python/source.js": "?v=1b235cef"};                                    // filled in by make_web_package.py
+const VERSION = {"demo_data.js": "?v=6edf9cd3", "arduino/source.js": "?v=3633fd8b", "python/source.js": "?v=1b235cef"};                                    // filled in by make_web_package.py
 const LAZY = {};
 const need = src => LAZY[src] ||= new Promise((ok, no) => {
   const e = document.createElement("script");
@@ -14,79 +14,79 @@ const need = src => LAZY[src] ||= new Promise((ok, no) => {
 window.FIRMWARE = {
  "0000_tes_serial": {
   "size": 389120,
-  "sha256": "3bf42a14da6b0b9f49aed988d15b4d6273f78463082e39b5d196e1eab60cda7e"
+  "sha256": "cc4cfde9fd8eb2f169a3cf243c3661ce9224a534e624d1e5619d4293bac6f1b1"
  },
  "000_scan_i2c": {
   "size": 389120,
-  "sha256": "c1618deef41019ad6ad9567640f00ba25296fbe734f5a5648f5d19e955a228fe"
+  "sha256": "585e8fcb14980c84a81ce49eaf8f777d50eb53c69a1dc9a28950dfc11b761279"
  },
  "00_cek_sensor": {
   "size": 389120,
-  "sha256": "03d27294da92ce34fce56716088458f839661cc46199252b7fb20b3fc5a73211"
+  "sha256": "19764dac1c08e9a799e8c745b705df862204196eee21f943444cfcd82f24f807"
  },
  "01_dekat": {
   "size": 389120,
-  "sha256": "79d2f4b4b52c7b473145ca76dc47f13bb6d762ae0415e62ecaf8bffc5bc738bb"
+  "sha256": "3d0e306e2d526837f3493fec4a5b13dca0dcdf326670958a76e049fb0f43e245"
  },
  "02_cahaya": {
   "size": 389120,
-  "sha256": "1079af7b61a86248e8bb04288e8ef0d1cd473a1e1a2c9ba3b3821b9206a56c87"
+  "sha256": "4350a114cbe0b058c4139e7e9f29a3cdeb5f7b3fdfb918b5d0002a825c0ac7a8"
  },
  "03_warna": {
   "size": 393216,
-  "sha256": "1998fcf6bca8dfb1b374730d635d950f48d416a4c01609e12b053f0ea737b504"
+  "sha256": "3d6df7e7c5066ce672bd770d3ddf5be64de19fc74b5ededc64d29df453bec362"
  },
  "04_gesture": {
   "size": 389120,
-  "sha256": "fe5da52b4ed40726a1c11e85e573ee588b0d2697d9a3301cf0714d2fea54e2f5"
+  "sha256": "652ae50a390ed4fb4552ff4001c7c6c6b645890bfd4f4f9d793e6e23411cedb8"
  },
  "05_gabungan": {
   "size": 393216,
-  "sha256": "a019a6c8f0306fa242684eea9685d0290a534d385d4a9a20aee37509b55cf821"
+  "sha256": "20b8f810ea1f9983a62efb1a780f4940e12c8cd12dc3989b461835a5509af57b"
  },
  "p01_checklist": {
   "size": 393216,
-  "sha256": "3a80752dd866d52615e730466d7b4304c5c6f993f28c31c254ada69ffc191e6a"
+  "sha256": "8730b0cf26799701969ef62cf75fc073c3ac74dbe9f545cba850d3b6294e9db0"
  },
  "p02_perawat": {
   "size": 389120,
-  "sha256": "26b56b88fd33c9332b56907d7720fbf8df87db08b0dcf925a905476f4248a93e"
+  "sha256": "564a898ed332298618396af257f5445cb51cc9c35c55689162490d3071dfb66a"
  },
  "p03_nyeri": {
   "size": 389120,
-  "sha256": "eab231640c5c1dd48b04a2aa06acf1bd74315000df4b433259e21741a6b65461"
+  "sha256": "d16f2a22a4db23a214b0580e686924fd6c4ef91d24b37cff51c45558f074a91a"
  },
  "p04_cuci": {
   "size": 389120,
-  "sha256": "9a66eaf812d42856128191be44208001fbc761ef0f162ace0f88490eff32d1c3"
+  "sha256": "7a8660b5ebafecde36612ac04b87f3b677fade817b9dd82f729f59c7da072dad"
  },
  "p05_monitor": {
   "size": 393216,
-  "sha256": "598f220c7fe308b5c8e803a031464cdc30f3e5917ede09793625ba1c3adb867c"
+  "sha256": "5be5726ff6f9780b061d2e6ae0595dac82409de5c67f2fe9558763c102ff96bb"
  },
  "p06_obat": {
   "size": 393216,
-  "sha256": "eaa4b24cfb2d1b6d61c86ac494f3a64f56db5322d849d949f6dfe29cef87cf79"
+  "sha256": "b8efb9de01a953b5481188b7d41e7ce091d5e94d08f53679c1ff6eddd4e06782"
  },
  "p07_komunikasi": {
   "size": 389120,
-  "sha256": "acf98222f93b1a773a84d040ec709f5dcc0c236a8ad423c5722677fcc9d7ca63"
+  "sha256": "1ae12768a39f049ce5b6464ccaaad505215387b57c4e7728e61c54a49569b247"
  },
  "p08_ketik": {
   "size": 389120,
-  "sha256": "77779ec665174db12ba603c64613c7bbf8e3ba36bf633329c96e3f6d61fdd8b5"
+  "sha256": "b3dc5c2bd204f06f8f0294348c663fd6e73a9bf959f2b06648ede1d4939d947c"
  },
  "p09_rehab": {
   "size": 393216,
-  "sha256": "750f03bf4e0c6adaba19b9ca6bef0cd0ae961a69bb0ccb655d1be3326814d467"
+  "sha256": "ffa50b508e30a5358bdcddd979f7f28fce4d3d3be17ec169046fae71fc0d8ae4"
  },
  "p10_panel": {
   "size": 397312,
-  "sha256": "05bf8f071c6bd84483ddc3c66d2a65ce15f1f1237cf681f68c81511c1d73bcbd"
+  "sha256": "7b67a26957dd280a8a10e84d93748f24af009912e8a3fa54318fb1c480e1d539"
  },
  "p11_game": {
   "size": 389120,
-  "sha256": "67db2ac501128230bac0a394727f35af4b20fbc2b2a57b1f314fd8be74f671a1"
+  "sha256": "1b292e07769b307420c2f2d3199a9fba4f0ba1af49f35dd28dabb546da9b40b4"
  }
 };
 
@@ -146,16 +146,16 @@ const PROJECTS = {
     how: "Satu short press memanggil perawat, double press berarti darurat, dan tahan 1 detik membatalkan.",
     try: "Cari delay double press yang tetap dapat dilakukan pengguna yang gerakannya lambat.",
     html: two('<div class="page"><p class="lock big2" id="p2s">---</p><p class="label">Kamar 204</p>' + bar("p2b") + '<p class="bar"><button class="primary" data-send="A">Perawat menuju kamar</button></p></div>', card(["Proximity", "p2p", "big"], ["Waktu sejak panggilan", "p2t"])),
-    value(k, v) { if (k === "KEADAAN") { if (v === 1 || v === 2) s.since = s.since ?? now(); else s.since = null; if (v !== 3) note(CARE[v][0]); } },
+    value(k, v) { if (k === "STATE") { if (v === 1 || v === 2) s.since = s.since ?? now(); else s.since = null; if (v !== 3) note(CARE[v][0]); } },
     draw(fresh) {
-      const c = fresh ? CARE[s.u.KEADAAN] : null;
+      const c = fresh ? CARE[s.u.STATE] : null;
       put("p2s", c ? c[0] : "---"); $("p2s").className = "lock big2 " + (c ? c[1] : "");
       put("p2p", fresh && s.prox !== null ? s.prox : "---"); $("p2b").value = fresh && s.near ? s.progress : 0;
       put("p2t", fresh && s.since != null ? (now() - s.since).toFixed(0) + " s" : "---");
     } },
 
   p03: { file: "p03_nyeri", title: "Skala nyeri", sensor: "Proximity", user: "Pasien yang sulit berbicara",
-    how: "Dekatkan tangan sampai angka sesuai dengan nyeri (0 sampai 10), lalu diam 1,5 detik. Angkat tangan sebelum menilai lagi.",
+    how: "Dekatkan tangan sampai angka sesuai dengan nyeri (0 sampai 10), lalu diam 1.5 detik. Angkat tangan sebelum menilai lagi.",
     try: "Bandingkan skor dengan skala nyeri yang diucapkan (NRS, Numeric Rating Scale).",
     html: two('<div class="page"><p class="label">Seberapa nyeri?</p><p class="huge" id="p3n">---</p><p class="mid" id="p3k"></p><canvas id="p3c" width="560" height="90" aria-label="Skala nyeri"></canvas>' + bar("p3b") + '<p class="bar"><button data-send="F">Rekam posisi jauh (0)</button><button data-send="N">Rekam posisi dekat (10)</button></p><p class="hint" id="p3r">Jarak gerak terasa sempit? Tahan tangan di posisi terjauh, rekam, lalu di posisi terdekat, rekam.</p></div>', card(["Skor tersimpan", "p3s", "big"], ["Kategori", "p3g"], ["Riwayat", "p3h"])),
     event(e) { if (e === "POSISI DISIMPAN" || e === "JARAK TERLALU SEMPIT") put("p3r", e === "POSISI DISIMPAN" ? "Posisi disimpan." : "Posisi jauh dan dekat terlalu berdekatan, atau tangan terlalu jauh. Coba lagi."); },
@@ -178,9 +178,9 @@ const PROJECTS = {
     try: "Ukur berapa pengguna yang menyelesaikan 24 detik dengan dan tanpa panduan.",
     html: two('<div class="page"><p class="lock big2" id="p4s">---</p><p class="huge" id="p4t">24</p><p class="mid" id="p4n"></p>' + bar("p4b") + "</div>", '<div class="card"><h2>Enam langkah</h2><ol id="p4l" class="steps"></ol><p class="label">Selesai</p><p class="mid" id="p4d">0</p><p class="label">Terhenti</p><p class="mid" id="p4x">0</p></div>'),
     start() { STEPS.forEach(t => { const li = document.createElement("li"); li.textContent = t; $("p4l").append(li); }); },
-    value(k, v, live) { if (k === "KEADAAN" && live) { if (v === 2) s.done = (s.done || 0) + 1; if (v === 3) s.early = (s.early || 0) + 1; } },
+    value(k, v, live) { if (k === "STATE" && live) { if (v === 2) s.done = (s.done || 0) + 1; if (v === 3) s.early = (s.early || 0) + 1; } },
     draw(fresh) {
-      const k = fresh ? s.u.KEADAAN : -1, step = s.u.LANGKAH || 0, pct = k === 1 || k === 2 ? s.progress : 0;
+      const k = fresh ? s.u.STATE : -1, step = s.u.LANGKAH || 0, pct = k === 1 || k === 2 ? s.progress : 0;
       put("p4s", ["DEKATKAN TANGAN", "GOSOK", "SELESAI", "TERLALU CEPAT, ULANGI"][k] || "---"); $("p4s").className = "lock big2 " + (["", "blue", "open", "shut"][k] || "");
       put("p4t", k === 2 ? "✓" : Math.ceil(24 * (100 - pct) / 100)); put("p4n", k === 1 ? STEPS[step - 1] || "" : ""); $("p4b").value = pct;
       [...$("p4l").children].forEach((li, i) => { li.className = k === 2 || (k === 1 && i < step - 1) ? "done" : k === 1 && i === step - 1 ? "now" : ""; });
@@ -256,11 +256,11 @@ const PROJECTS = {
     html: two('<div class="page"><p class="lock big2" id="p9s">---</p><canvas id="p9c" width="520" height="280" aria-label="Target latihan"></canvas>' + bar("p9b") + "</div>", '<div class="card"><p class="label">Tugas</p><p class="mid" id="p9n">---</p><p class="label">Benar</p><p class="big" id="p9k">0</p><p class="label">Median waktu</p><p class="mid" id="p9m">---</p><ol id="p9h" class="steps"></ol></div>'),
     value(k, v, live) {
       if (k === "TEPAT" || k === "LUPUT") { s.reps = [...(s.reps || []), [k, v]]; s.repsDirty = true; }
-      if (k === "KEADAAN" && v === 1 && s.u.NOMOR === 0 && s.u.BENAR === 0 && s.lastState !== 1) { s.reps = []; s.repsDirty = true; }
-      if (k === "KEADAAN") s.lastState = v;
+      if (k === "STATE" && v === 1 && s.u.NOMOR === 0 && s.u.BENAR === 0 && s.lastState !== 1) { s.reps = []; s.repsDirty = true; }
+      if (k === "STATE") s.lastState = v;
     },
     draw(fresh) {
-      const k = fresh ? s.u.KEADAAN : -1, g = $("p9c").getContext("2d"), reps = s.reps || [];
+      const k = fresh ? s.u.STATE : -1, g = $("p9c").getContext("2d"), reps = s.reps || [];
       put("p9s", ["TAHAN 1 DETIK UNTUK MULAI", "TINGGI RENDAH", "KANAN KIRI", "SELESAI"][k] || "---"); $("p9s").className = "lock big2 " + (["", "blue", "blue", "open"][k] || "");
       put("p9n", k === 1 ? s.u.NOMOR + 1 + " / 5 tinggi" : k === 2 ? s.u.NOMOR + 1 + " / 4 arah" : "---"); put("p9k", s.u.BENAR || 0); $("p9b").value = fresh && k < 2 ? s.progress : 0;
       const ms = reps.filter(r => r[0] === "TEPAT").map(r => r[1]).sort((a, b) => a - b);
@@ -281,10 +281,10 @@ const PROJECTS = {
     try: "Warna kartu mudah ditiru, sehingga bukan pengaman. Usulkan cara masuk yang lebih aman.",
     html: two('<div id="p10v" class="page top"><p class="lock big2" id="p10s">---</p><div id="p10g" class="devices"></div>' + bar("p10b") + white + "</div>", card(["Pengguna", "p10r"], ["Langkah", "p10h"], ["Cahaya ruang", "p10c", "big"], ["Pesan", "p10e"])),
     start() { DEVICES.forEach((t, i) => { const d = document.createElement("div"); d.innerHTML = `<b>${t}</b><p class="big" id="p10n${i}">-</p><progress max="10" value="0" id="p10p${i}"></progress>`; $("p10g").append(d); }); },
-    value(k, v) { if (k === "PERAN" || k === "KEADAAN") s.msg = ""; },
+    value(k, v) { if (k === "PERAN" || k === "STATE") s.msg = ""; },
     event(e) { if (e === "DITOLAK") s.msg = "Kartu ditolak"; if (e === "PUTIH OK") s.msg = "Putih tersimpan"; if (e === "TERLALU GELAP") s.msg = "Terlalu gelap"; },
     draw(fresh) {
-      const k = fresh ? s.u.KEADAAN : -1, role = fresh ? s.u.PERAN ?? -1 : -1, n = role === 0 ? 3 : 2, setting = k === 2 && s.u.ALAT !== undefined;
+      const k = fresh ? s.u.STATE : -1, role = fresh ? s.u.PERAN ?? -1 : -1, n = role === 0 ? 3 : 2, setting = k === 2 && s.u.ALAT !== undefined;
       put("p10s", k === 0 ? (role >= 0 ? "ANGKAT KARTU" : s.calibrated ? "DEKATKAN KARTU" : "KALIBRASI PUTIH DAHULU") : k === 1 ? "PILIH ALAT" : k === 2 ? "ATUR DENGAN JARAK" : "---"); $("p10s").className = "lock big2 " + (["", "blue", "open"][k] || "");
       [...$("p10g").children].forEach((d, i) => {
         d.className = (k > 0 && s.u.ALAT === i ? "on" : "") + (k > 0 && i >= n ? " off" : "");
@@ -298,7 +298,7 @@ const PROJECTS = {
 
   p11: { file: "p11_game", title: "Penjaga pembuluh darah", sensor: "Proximity", user: "Siapa saja, misalnya pasien yang berlatih",
     how: "Tahan tangan 1 detik untuk mulai. Naikkan atau turunkan tangan untuk mengarahkan sel darah putih. Makan bakteri, dan hindari plak serta dinding pembuluh. Game berhenti sementara bila tangan pergi.",
-    try: "Ubah PELAN pada program menjadi 0.1 dan 0.8, lalu bandingkan kendali yang halus dengan yang cepat.",
+    try: "Ubah PELAN pada program menjadi 0.1 dan 0.8, lalu bandingkan kontrol yang halus dengan yang cepat.",
     html: two('<div class="page"><p class="lock big2" id="p11s">---</p><canvas id="p11c" width="640" height="340" aria-label="Game sel darah putih di dalam pembuluh darah"></canvas>' + bar("p11b") + '<p class="bar"><button id="p11r">Main lagi</button></p></div>', card(["Bakteri dimakan", "p11k", "big"], ["Nyawa", "p11l"], ["Bakteri lolos", "p11m"], ["Waktu", "p11t"], ["Skor terbaik", "p11h"])),
     start() { $("p11r").onclick = () => { s.game = null; send("R"); }; },
     value(k, v) { if (k === "STATE") { if (v === 1 && s.state11 !== 1) s.game = newGame(); s.state11 = v; } },
@@ -428,17 +428,17 @@ const EXPLAIN = {
   scan: { title: "0. I2C scanner", file: "000_scan_i2c", data: [U_LINE, ["#", "pesan untuk dibaca manusia"]],
     goal: "Memeriksa keempat kabel. Program memeriksa resistor pull-up, lalu memanggil alamat I2C (Inter-Integrated Circuit, jalur dua kabel antar-chip) 1 sampai 126 dan mencatat yang merespon.",
     story: [
-      [3, "Pin dibaca dengan pull-down lemah di dalam chip. Bila tetap tinggi, resistor pull-up modul menarik jalur ke 3,3 V.", { scene: "i2c", pu: 1, log: "SDA ada, SCL ada", at: 0 }],
+      [3, "Pin dibaca dengan pull-down lemah di dalam chip. Bila tetap tinggi, resistor pull-up modul menarik jalur ke 3.3 V.", { scene: "i2c", pu: 1, log: "SDA ada, SCL ada", at: 0 }],
       [1.8, "Board memanggil alamat 0x37 pada jalur SDA. Tidak ada yang merespon.", { msg: "0x37?", dir: 1, m: [0, 1], log: "0x37: tidak ada", at: 1 }],
       [1.8, "Board memanggil 0x38. Tidak ada yang merespon.", { msg: "0x38?", m: [0, 1], log: "0x38: tidak ada" }],
       [2, "Board memanggil 0x39, yaitu alamat APDS-9960.", { msg: "0x39?", m: [0, 1] }],
       [2.2, "Modul menarik SDA ke rendah sebagai ACK (acknowledge, tanda terima).", { msg: "ACK", dir: -1, m: [0, 1], log: "0x39: merespon", at: 2 }],
       [2.8, "Bila tidak ada respon, program mencoba lagi dengan SDA dan SCL ditukar, sehingga kabel yang terbalik dapat dikenali.", { msg: "", at: 3 }],
       [2.4, "Hasilnya dikirim ke halaman, lalu pencarian diulang.", { log: "jumlah 1", at: 2 }]],
-    flow: [["Pull-up", "SDA dan SCL harus tertarik ke 3,3 V", "|bool adaPullUp(int pin)", () => s.u.SDA === undefined ? null : "SDA " + s.u.SDA + ", SCL " + s.u.SCL], ["Panggil", "Alamat 1 sampai 126 satu per satu", "|int pindai(int sda, int scl)"], ["ACK", "Catat alamat yang memberi respon", "|if (Wire.endTransmission() != 0) continue;", () => s.u.JUMLAH === undefined ? null : s.found.map(hex).join(" ") || "tidak ada"],
+    flow: [["Pull-up", "SDA dan SCL harus tertarik ke 3.3 V", "|bool adaPullUp(int pin)", () => s.u.SDA === undefined ? null : "SDA " + s.u.SDA + ", SCL " + s.u.SCL], ["Panggil", "Alamat 1 sampai 126 satu per satu", "|int pindai(int sda, int scl)"], ["ACK", "Catat alamat yang memberi respon", "|if (Wire.endTransmission() != 0) continue;", () => s.u.JUMLAH === undefined ? null : s.found.map(hex).join(" ") || "tidak ada"],
       ["Coba menukar pin SDA dan SCL", "Hanya bila tidak ada respon", "|jumlah = pindai(PIN_SCL, PIN_SDA)", () => s.u["SCL dan SDA tertukar"] === undefined ? null : s.u["SCL dan SDA tertukar"] ? "tertukar" : "tidak"]],
-    tryit: [["Rakit semua kabel", "Kotak 39 hijau dan APDS-9960 DITEMUKAN", "Modul merespon pada alamatnya"], ["Cabut USB, lepas kabel VCC, lalu hubungkan lagi", "TIDAK ADA PULL-UP", "Pull-up modul mendapat listrik dari VCC"], ["Cabut USB, tukar SDA dan SCL, lalu hubungkan lagi", "SDA DAN SCL TERTUKAR", "Modul baru merespon saat pin SDA dan SCL ditukar"], ["Cabut USB, lepas kabel SDA saja", "KABEL SDA", "SDA tidak lagi ditarik ke 3,3 V"]],
-    terms: [["I2C", "SDA membawa data dan SCL membawa clock. Banyak modul dapat berbagi dua kabel ini, karena tiap modul mempunyai alamat."], ["Pull-up", "resistor yang menarik jalur ke 3,3 V saat tidak ada chip yang menariknya ke 0 V."], ["0x39", "bilangan heksadesimal (basis 16), sama dengan 57."]] },
+    tryit: [["Rakit semua kabel", "Kotak 39 hijau dan APDS-9960 DITEMUKAN", "Modul merespon pada alamatnya"], ["Cabut USB, lepas kabel VCC, lalu hubungkan lagi", "TIDAK ADA PULL-UP", "Pull-up modul mendapat listrik dari VCC"], ["Cabut USB, tukar SDA dan SCL, lalu hubungkan lagi", "SDA DAN SCL TERTUKAR", "Modul baru merespon saat pin SDA dan SCL ditukar"], ["Cabut USB, lepas kabel SDA saja", "KABEL SDA", "SDA tidak lagi ditarik ke 3.3 V"]],
+    terms: [["I2C", "SDA membawa data dan SCL membawa clock. Banyak modul dapat berbagi dua kabel ini, karena tiap modul mempunyai alamat."], ["Pull-up", "resistor yang menarik jalur ke 3.3 V saat tidak ada chip yang menariknya ke 0 V."], ["0x39", "bilangan heksadesimal (basis 16), sama dengan 57."]] },
 
   mulai: { title: "Cek sensor", file: "00_cek_sensor", data: [I_LINE, ["S", "waktu (ms), ID chip, proximity, clear"]],
     goal: "Memastikan modul yang merespon memang APDS-9960 dan fungsinya menghasilkan data. Program membaca ID (nomor pengenal) chip, cahaya, dan proximity.",
@@ -460,7 +460,7 @@ const EXPLAIN = {
     story: [
       [2.4, "Tidak ada tangan. Hanya sedikit infrared yang kembali, sehingga nilainya kecil.", { scene: "hand", v: 10, out: "SIAP", node: "SIAP", at: 0 }],
       [2.6, "Tangan mendekat. Pantulan naik dan melewati 80, sehingga tombol aktif.", { v: [10, 140], out: "TAHAN", node: "ADA", at: 2 }],
-      [2.6, "Tangan pergi sebelum 0,8 detik. Ini short press: lampu berganti.", { v: [140, 10], out: "TEKAN|SINGKAT", oc: "#d6efd6", node: "SIAP", at: 4 }],
+      [2.6, "Tangan pergi sebelum 0.8 detik. Ini short press: lampu berganti.", { v: [140, 10], out: "TEKAN|SINGKAT", oc: "#d6efd6", node: "SIAP", at: 4 }],
       [2, "Tangan mendekat lagi.", { v: [10, 150], out: "TAHAN", oc: "", node: "ADA", at: 2 }],
       [3, "Tangan diam di depan sensor. Waktu tahan dihitung sampai 1 detik.", { v: [150, 146], hold: [0, 100], at: 3 }],
       [2.2, "Satu detik tercapai. Long press dikirim saat itu juga: perawat dipanggil.", { out: "TEKAN|LAMA", oc: "#d9e8fa", node: "LAMA", at: 4 }],
@@ -469,7 +469,7 @@ const EXPLAIN = {
     states: { nodes: { SIAP: [110, 80, "SIAP"], ADA: [400, 80, "ADA TANGAN"], LAMA: [690, 80, "TEKAN LAMA"] },
       edges: [["SIAP", "ADA", "nilai > 80", -26], ["ADA", "SIAP", "nilai < 50", -26], ["ADA", "LAMA", "sudah 1 detik", 0], ["LAMA", "SIAP", "nilai < 50", -160]],
       now: () => s.prox === null ? null : !s.near ? "SIAP" : s.progress >= 100 ? "LAMA" : "ADA" },
-    tryit: [["Dekatkan tangan, lalu tarik sebelum 0,8 detik", "Lampu berganti NYALA atau MATI", "Durasi 150–800 ms adalah short press"], ["Tahan tangan 1 detik", "Perawat DIPANGGIL sebelum tangan diangkat", "Long press dikirim begitu 1 detik tercapai"], ["Lepaskan di antara 0,8 dan 1 detik", "Tidak ada perintah", "Daerah ragu: lebih baik diam daripada salah"], ["Gerakkan tangan perlahan di sekitar threshold", "Tombol tidak berkedip", "Threshold masuk dan keluar berbeda"]],
+    tryit: [["Dekatkan tangan, lalu tarik sebelum 0.8 detik", "Lampu berganti NYALA atau MATI", "Durasi 150–800 ms adalah short press"], ["Tahan tangan 1 detik", "Perawat DIPANGGIL sebelum tangan diangkat", "Long press dikirim begitu 1 detik tercapai"], ["Lepaskan di antara 0.8 dan 1 detik", "Tidak ada perintah", "Daerah ragu: lebih baik diam daripada salah"], ["Gerakkan tangan perlahan di sekitar threshold", "Tombol tidak berkedip", "Threshold masuk dan keluar berbeda"]],
     terms: [T.prox, T.median, T.hyst] },
 
   cahaya: { title: "2. Cahaya", file: "02_cahaya", data: [L_LINE, E_LINE],
@@ -495,7 +495,7 @@ const EXPLAIN = {
       [2.8, "Kalibrasi: kertas putih di depan sensor. Pembacaan putih disimpan sebagai pembagi.", { scene: "card", d: 2, col: "#ffffff", rgb: [33, 33, 34], out: "PUTIH OK", node: "PUTIH", at: 1 }],
       [1.6, "Kertas diangkat.", { d: [2, 16], rgb: null, out: "TANPA|KARTU", node: "KOSONG", at: 0 }],
       [2.8, "Kartu merah pada jarak 1–2 cm. Setelah dibagi putih, merah mendapat bagian terbesar.", { col: "#c22020", d: [16, 2], rgb: [53, 23, 24], node: "BACA", out: "MEMBACA", at: 2 }],
-      [2.8, "Sample terdekat adalah merah, dengan color distance 2,4. Empat bacaan yang sama menjadi satu pilihan.", { node: "PILIH", out: "PANGGIL|PERAWAT", oc: "#f8d6d6", at: 5 }],
+      [2.8, "Sample terdekat adalah merah, dengan color distance 2.4. Empat bacaan yang sama menjadi satu pilihan.", { node: "PILIH", out: "PANGGIL|PERAWAT", oc: "#f8d6d6", at: 5 }],
       [1.8, "Kartu diangkat, sehingga program siap membaca kartu berikutnya.", { d: [2, 16], rgb: null, out: "TANPA|KARTU", oc: "", node: "KOSONG", at: 0 }],
       [2.8, "Kartu ungu: sample terdekat pun berjarak lebih dari 12.", { col: "#7b3fa0", d: [16, 2], rgb: [40, 22, 38], node: "BACA", out: "MEMBACA", at: 3 }],
       [2.6, "Kartu ditolak. Sistem tidak menebak bila tidak yakin.", { node: "PILIH", out: "TIDAK|DIKENAL", oc: "#fff1c9", at: 4 }],
@@ -524,7 +524,7 @@ const EXPLAIN = {
     flow: [...flowGesture.map((f, i) => i ? f : [f[0], f[1], f[2]]), ["Selesai", "100 ms tanpa data", "gesture.h|if (millis() - waktuG >= SELESAI)", () => s.g ? s.g[2] + " data" : null], ["Arah", "Selisih ratio akhir dan awal, minimal 50", "gesture.h|const char *arahGesture()", () => s.g ? "UD " + s.g[0] + ", LR " + s.g[1] : null], ["Kirim", "Nilai G dan event E", "|Serial.printf(\"G,", () => s.gesture || null]],
     states: { nodes: { SIAP: [120, 80, "MENUNGGU"], AKTIF: [400, 80, "ADA TANGAN"], TAHAN: [690, 80, "TAHAN"] }, edges: [["SIAP", "AKTIF", "pantulan cukup", -28], ["AKTIF", "SIAP", "100 ms kosong: arah", -28], ["AKTIF", "TAHAN", "sudah 1 detik", 0], ["TAHAN", "SIAP", "tangan pergi", -160]], now: () => null },
     tryit: [["Swipe kiri ke kanan, 5–10 cm di atas sensor", "KANAN, halaman bertambah", "Ratio LR berubah dari negatif ke positif"], ["Swipe bawah ke atas", "ATAS, teks membesar", "Ratio UD berubah dari positif ke negatif"], ["Masukkan tangan, lalu tarik kembali", "TIDAK JELAS, halaman tetap", "Selisih ratio kurang dari 50"], ["Tahan tangan 1 detik", "TAHAN", "Tangan tidak pergi selama 1 detik"], ["Putar modul 90 derajat", "Arah ikut berputar", "Arah ditentukan letak U, D, L, R"]],
-    terms: [T.ges, T.rasio, ["FIFO", "first in, first out: antrean di dalam sensor yang menyimpan sampai 32 data."], ["Swipe", "gerakan tangan sekitar 0,2 detik melewati sensor."]] },
+    terms: [T.ges, T.rasio, ["FIFO", "first in, first out: antrean di dalam sensor yang menyimpan sampai 32 data."], ["Swipe", "gerakan tangan sekitar 0.2 detik melewati sensor."]] },
 
   proyek: { title: "5. Gabungan", file: "05_gabungan", data: [P_HAND, L_LINE, ["K", "waktu (ms), kunci terbuka (0/1)"], ["C", "waktu (ms), perintah yang dijalankan"], E_LINE],
     goal: "Menggabungkan gesture, hold, dan cahaya menjadi CT Viewer (computed tomography, gambar potongan tubuh). Jarak tangan memilih slice (irisan gambar) yang lebih atas atau lebih bawah, dan kunci mencegah gerakan biasa menjadi perintah.",
@@ -585,9 +585,9 @@ const EXPLAIN = {
       [1.6, "Setelah selesai, pasien menahan tangan.", { v: [10, 150], at: 1 }],
       [2.4, "Tahan 1 detik mengembalikan sistem ke SIAP.", { hold: [0, 100], at: 1 }],
       [1.6, "Tangan pergi.", { v: [150, 10], hold: 0, out: "SIAP", oc: "", node: "SIAP", at: 0 }]],
-    flow: [["Proximity", "Pantulan infrared, dihaluskan median", "dekat.h|void bacaDekat()", () => s.prox], ["Tekan", "0 tidak ada, 1 singkat, 2 lama", "dekat.h|int perbaruiDekat()", holdPct], ["Double press delay", "Menunggu tekan kedua 900 ms", "|bool habis = millis() - waktuTekan > JEDA_GANDA"], ["State", "SIAP, PANGGIL, DARURAT, DATANG", "|void ganti(int baru)", () => s.u.KEADAAN === undefined ? null : ["SIAP", "PANGGIL", "DARURAT", "DATANG"][s.u.KEADAAN]], ["Perawat", "Huruf A dari halaman", "|if (c == 'A' && keadaan != SIAP) ganti(DATANG)"]],
+    flow: [["Proximity", "Pantulan infrared, dihaluskan median", "dekat.h|void bacaDekat()", () => s.prox], ["Tekan", "0 tidak ada, 1 singkat, 2 lama", "dekat.h|int perbaruiDekat()", holdPct], ["Double press delay", "Menunggu tekan kedua 900 ms", "|bool habis = millis() - waktuTekan > JEDA_GANDA"], ["State", "SIAP, PANGGIL, DARURAT, DATANG", "|void ganti(int baru)", () => s.u.STATE === undefined ? null : ["SIAP", "PANGGIL", "DARURAT", "DATANG"][s.u.STATE]], ["Perawat", "Huruf A dari halaman", "|if (c == 'A' && state != SIAP) ganti(DATANG)"]],
     states: { h: 270, nodes: { SIAP: [110, 130, "SIAP"], PANGGIL: [380, 50, "PANGGIL"], DARURAT: [380, 215, "DARURAT"], DATANG: [690, 130, "PERAWAT DATANG"] },
-      edges: [["SIAP", "PANGGIL", "1 short press", 0], ["SIAP", "DARURAT", "2 short press", 0], ["PANGGIL", "DARURAT", "2 tekan", 0, .7], ["PANGGIL", "DATANG", "tombol perawat", 0], ["DARURAT", "DATANG", "tombol perawat", 0], ["DATANG", "SIAP", "tahan 1 s, dari semua state", 0, .26]], now: () => ["SIAP", "PANGGIL", "DARURAT", "DATANG"][s.u.KEADAAN] },
+      edges: [["SIAP", "PANGGIL", "1 short press", 0], ["SIAP", "DARURAT", "2 short press", 0], ["PANGGIL", "DARURAT", "2 tekan", 0, .7], ["PANGGIL", "DATANG", "tombol perawat", 0], ["DARURAT", "DATANG", "tombol perawat", 0], ["DATANG", "SIAP", "tahan 1 s, dari semua state", 0, .26]], now: () => ["SIAP", "PANGGIL", "DARURAT", "DATANG"][s.u.STATE] },
     tryit: [["Satu short press", "PERAWAT DIPANGGIL setelah jeda", "Program menunggu 900 ms untuk tekan kedua"], ["Double press", "DARURAT", "Tekan kedua datang sebelum 900 ms"], ["Tekan Perawat menuju kamar", "PERAWAT DATANG", "Balasan dari PC ke board"], ["Tahan 1 detik", "SIAP", "Batal berlaku dari semua state"]],
     terms: [T.prox, ["State", "situasi program saat ini, yang menentukan arti input berikutnya."], ["Feedback", "tanda kepada pengguna bahwa perintahnya diterima."]] },
 
@@ -599,12 +599,12 @@ const EXPLAIN = {
       [2.6, "Tangan turun perlahan. Jarak dibagi menjadi 11 langkah yang sama besar, walaupun pantulan naik makin cepat.", { v: [10, 84], out: "naik…", node: "UBAH", at: 2 }],
       [2.2, "Nilai 84 menjadi skor 7.", { v: [84, 82], out: "7", at: 2 }],
       [2.4, "Tangan sedikit gemetar. Skor tidak berganti selama nilainya masih dekat dengan tengah skor 7.", { v: [82, 89], hold: [0, 60], at: 3 }],
-      [2, "Tangan diam 1,5 detik: skor 7 disimpan.", { v: [89, 84], hold: [60, 100], at: 4 }],
+      [2, "Tangan diam 1.5 detik: skor 7 disimpan.", { v: [89, 84], hold: [60, 100], at: 4 }],
       [2.4, "Sebelum menilai lagi, tangan harus diangkat, agar satu penilaian tidak tersimpan dua kali.", { out: "7|tersimpan", big: 0, oc: "#d6efd6", hold: 0, node: "ANGKAT", at: 5 }],
       [1.8, "Tangan diangkat. Siap menilai lagi.", { v: [84, 10], out: "---", oc: "", big: 1, node: "KOSONG", at: 0 }]],
-    flow: [["Proximity", "Pantulan infrared", "apds.h|int proximity()", () => s.raw], ["Median", "Lonjakan dibuang", "dekat.h|int median3", () => s.prox], ["Jarak menjadi skor", "Jarak ≈ 1 / √nilai, dibagi 11 langkah sama besar", "skala.h|float posisiTangan()", () => s.u.SKOR === undefined ? null : s.u.SKOR < 0 ? "---" : s.u.SKOR], ["Toleransi", "Skor berganti bila bergeser lebih dari 0,8 langkah dari tengahnya", "skala.h|abs(posisi - skor - 0.5) > TOLERANSI"], ["Diam 1,5 s", "Skor yang sama selama 1,5 detik", "skala.h|if (lama < DIAM) return -1;", holdPct], ["Angkat", "Tangan diangkat sebelum menilai lagi", "skala.h|perluAngkat = true", () => s.saved === undefined ? null : "tersimpan " + s.saved]],
-    states: { nodes: { KOSONG: [120, 80, "TANPA TANGAN"], UBAH: [400, 80, "MENILAI"], ANGKAT: [690, 80, "TERSIMPAN"] }, edges: [["KOSONG", "UBAH", "nilai ≥ 25", -28], ["UBAH", "KOSONG", "tangan pergi: batal", -28], ["UBAH", "ANGKAT", "diam 1,5 detik", 0], ["ANGKAT", "KOSONG", "tangan diangkat", -160]], now: () => s.u.SKOR === undefined ? null : s.u.SKOR < 0 ? "KOSONG" : s.lift ? "ANGKAT" : "UBAH" },
-    tryit: [["Turunkan tangan perlahan", "Skor naik dari 0 ke 10", "Makin dekat, pantulan makin besar"], ["Diamkan tangan 1,5 detik", "Skor tersimpan", "Diam berarti pengguna sudah yakin"], ["Biarkan tangan setelah tersimpan", "Skor tidak tersimpan lagi", "Tangan harus diangkat dahulu"], ["Tarik tangan sebelum 1,5 detik", "Tidak ada yang tersimpan", "Pengguna dapat membatalkan"], ["Rekam posisi jauh, lalu posisi dekat yang lebih lebar", "Setiap skor memerlukan gerakan lebih besar", "Skala mengikuti jangkauan tangan pengguna"]],
+    flow: [["Proximity", "Pantulan infrared", "apds.h|int proximity()", () => s.raw], ["Median", "Lonjakan dibuang", "dekat.h|int median3", () => s.prox], ["Jarak menjadi skor", "Jarak ≈ 1 / √nilai, dibagi 11 langkah sama besar", "skala.h|float posisiTangan()", () => s.u.SKOR === undefined ? null : s.u.SKOR < 0 ? "---" : s.u.SKOR], ["Toleransi", "Skor berganti bila bergeser lebih dari 0.8 langkah dari tengahnya", "skala.h|abs(posisi - skor - 0.5) > TOLERANSI"], ["Diam 1.5 s", "Skor yang sama selama 1.5 detik", "skala.h|if (lama < DIAM) return -1;", holdPct], ["Angkat", "Tangan diangkat sebelum menilai lagi", "skala.h|perluAngkat = true", () => s.saved === undefined ? null : "tersimpan " + s.saved]],
+    states: { nodes: { KOSONG: [120, 80, "TANPA TANGAN"], UBAH: [400, 80, "MENILAI"], ANGKAT: [690, 80, "TERSIMPAN"] }, edges: [["KOSONG", "UBAH", "nilai ≥ 25", -28], ["UBAH", "KOSONG", "tangan pergi: batal", -28], ["UBAH", "ANGKAT", "diam 1.5 detik", 0], ["ANGKAT", "KOSONG", "tangan diangkat", -160]], now: () => s.u.SKOR === undefined ? null : s.u.SKOR < 0 ? "KOSONG" : s.lift ? "ANGKAT" : "UBAH" },
+    tryit: [["Turunkan tangan perlahan", "Skor naik dari 0 ke 10", "Makin dekat, pantulan makin besar"], ["Diamkan tangan 1.5 detik", "Skor tersimpan", "Diam berarti pengguna sudah yakin"], ["Biarkan tangan setelah tersimpan", "Skor tidak tersimpan lagi", "Tangan harus diangkat dahulu"], ["Tarik tangan sebelum 1.5 detik", "Tidak ada yang tersimpan", "Pengguna dapat membatalkan"], ["Rekam posisi jauh, lalu posisi dekat yang lebih lebar", "Setiap skor memerlukan gerakan lebih besar", "Skala mengikuti jangkauan tangan pengguna"]],
     terms: [T.prox, ["Kuadrat jarak", "pantulan melemah dengan kuadrat jarak: dua kali lebih jauh, pantulan tinggal seperempat. Karena itu program menghitung akar sebelum membagi skor."], ["Dwell", "diam pada pilihan selama waktu tertentu sebagai tanda setuju."], ["NRS", "Numeric Rating Scale, skala nyeri 0 sampai 10 yang diucapkan pasien."]] },
 
   p04: { data: [["P", "waktu (ms), nilai raw, nilai filtered, ada tangan (0/1), selesai (%)"], U_LINE],
@@ -621,8 +621,8 @@ const EXPLAIN = {
       [1.8, "Tangan datang lagi: mulai dari langkah 1.", { v: [10, 150], out: "Langkah 1", oc: "", node: "GOSOK", at: 1 }],
       [3.4, "Keenam langkah dijalani sampai 24 detik.", { v: [150, 140], hold: [0, 100], out: "Langkah 6", at: 2 }],
       [2.4, "Selesai. Sistem siap lagi setelah tangan pergi 2 detik.", { v: [140, 10], out: "SELESAI ✓", oc: "#d6efd6", node: "SELESAI", at: 5 }]],
-    flow: [["Ada tangan", "Proximity, median, hysteresis", "dekat.h|int perbaruiDekat()", () => s.prox === null ? null : s.near ? "ada" : "kosong"], ["Mulai", "Tangan datang saat siap", "|void mulaiGosok()"], ["Hitung waktu", "Hanya bila ada tangan", "|if (dekat) sudah += selisih", () => s.prox === null ? null : s.progress + " %"], ["Toleransi", "Tangan boleh hilang 2 detik", "|bool hilang = millis() - waktuAda > TOLERANSI"], ["Langkah", "Satu langkah 4 detik", "|int baru = min(6", () => s.u.LANGKAH], ["State", "SIAP, GOSOK, SELESAI, TERHENTI", "|if (sudah >= TOTAL) ganti(SELESAI)", () => ["SIAP", "GOSOK", "SELESAI", "TERHENTI"][s.u.KEADAAN]]],
-    states: { h: 250, nodes: { SIAP: [110, 70, "SIAP"], GOSOK: [420, 70, "GOSOK"], SELESAI: [720, 70, "SELESAI"], HENTI: [420, 205, "TERHENTI"] }, edges: [["SIAP", "GOSOK", "ada tangan", 0], ["GOSOK", "SELESAI", "24 detik", 0], ["GOSOK", "HENTI", "hilang > 2 detik", -50], ["HENTI", "GOSOK", "ada tangan: ulang", -50], ["SELESAI", "SIAP", "tangan pergi 2 detik", 66]], now: () => ["SIAP", "GOSOK", "SELESAI", "HENTI"][s.u.KEADAAN] },
+    flow: [["Ada tangan", "Proximity, median, hysteresis", "dekat.h|int perbaruiDekat()", () => s.prox === null ? null : s.near ? "ada" : "kosong"], ["Mulai", "Tangan datang saat siap", "|void mulaiGosok()"], ["Hitung waktu", "Hanya bila ada tangan", "|if (dekat) sudah += selisih", () => s.prox === null ? null : s.progress + " %"], ["Toleransi", "Tangan boleh hilang 2 detik", "|bool hilang = millis() - waktuAda > TOLERANSI"], ["Langkah", "Satu langkah 4 detik", "|int baru = min(6", () => s.u.LANGKAH], ["State", "SIAP, GOSOK, SELESAI, TERHENTI", "|if (sudah >= TOTAL) ganti(SELESAI)", () => ["SIAP", "GOSOK", "SELESAI", "TERHENTI"][s.u.STATE]]],
+    states: { h: 250, nodes: { SIAP: [110, 70, "SIAP"], GOSOK: [420, 70, "GOSOK"], SELESAI: [720, 70, "SELESAI"], HENTI: [420, 205, "TERHENTI"] }, edges: [["SIAP", "GOSOK", "ada tangan", 0], ["GOSOK", "SELESAI", "24 detik", 0], ["GOSOK", "HENTI", "hilang > 2 detik", -50], ["HENTI", "GOSOK", "ada tangan: ulang", -50], ["SELESAI", "SIAP", "tangan pergi 2 detik", 66]], now: () => ["SIAP", "GOSOK", "SELESAI", "HENTI"][s.u.STATE] },
     tryit: [["Gosok tangan di atas sensor", "Hitungan turun dari 24 dan langkah berganti", "Waktu berjalan selama ada tangan"], ["Angkat tangan 1 detik, lalu kembali", "Hitungan berhenti sebentar, lalu dilanjutkan", "Masih dalam toleransi 2 detik"], ["Angkat tangan 3 detik", "TERLALU CEPAT, ULANGI", "Tangan hilang lebih dari 2 detik"], ["Selesaikan 24 detik", "SELESAI ✓", "Keenam langkah lengkap"]],
     terms: [T.prox, ["Toleransi", "penyimpangan kecil yang masih diterima, agar gerakan alami tidak dianggap salah."]] },
 
@@ -637,8 +637,8 @@ const EXPLAIN = {
       [2.6, "Brightness tidak pernah di bawah 20 %, agar layar tetap terbaca.", { out: "HR 72", oc: "", at: 2 }],
       [2.2, "Kabel sensor lepas. Tidak ada data selama 1 detik.", { cut: 1, at: 5 }],
       [2.8, "Layar menjadi terang penuh dan alarm kembali berbunyi: state aman (fail-safe).", { out: "HR 72|sensor hilang", oc: "#ffffff", dark: 0, node: "AMAN", at: 5 }],
-      [2.6, "Program mencoba menyalakan sensor setiap 0,5 detik. Setelah kabel terpasang, layar mengikuti cahaya lagi.", { cut: 0, L: [30, 1000], out: "HR 72", oc: "", node: "SIANG", at: 1 }]],
-    flow: [["Clear", "Cahaya ruang setiap 103 ms", "apds.h|bool bacaWarna()", () => s.trace.length ? s.trace[s.trace.length - 1][1] : null], ["Filter", "30 % nilai baru, 70 % lama", "cahaya.h|cahaya += 0.3", () => s.light === null ? null : Math.round(s.light)], ["Brightness", "Logaritma cahaya, 20–100 %", "|int hitungKecerahan()", () => s.u.KECERAHAN === undefined ? null : s.u.KECERAHAN + " %"], ["Mode malam", "Hysteresis 200 dan 400, 1 detik", "|void kirimMalam()", () => s.u.MALAM === undefined ? null : s.u.MALAM ? "malam" : "siang"], ["Halaman", "Alarm bunyi atau flash", "|void kirimKeadaan()"], ["Aman", "Tanpa data 1 detik: layar penuh", "|void aman()", () => s.modules.ALAMAT === false ? "sensor hilang" : null]],
+      [2.6, "Program mencoba menyalakan sensor setiap 0.5 detik. Setelah kabel terpasang, layar mengikuti cahaya lagi.", { cut: 0, L: [30, 1000], out: "HR 72", oc: "", node: "SIANG", at: 1 }]],
+    flow: [["Clear", "Cahaya ruang setiap 103 ms", "apds.h|bool bacaWarna()", () => s.trace.length ? s.trace[s.trace.length - 1][1] : null], ["Filter", "30 % nilai baru, 70 % lama", "cahaya.h|cahaya += 0.3", () => s.light === null ? null : Math.round(s.light)], ["Brightness", "Logaritma cahaya, 20–100 %", "|int hitungKecerahan()", () => s.u.KECERAHAN === undefined ? null : s.u.KECERAHAN + " %"], ["Mode malam", "Hysteresis 200 dan 400, 1 detik", "|void kirimMalam()", () => s.u.MALAM === undefined ? null : s.u.MALAM ? "malam" : "siang"], ["Halaman", "Alarm bunyi atau flash", "|void kirimState()"], ["Aman", "Tanpa data 1 detik: layar penuh", "|void aman()", () => s.modules.ALAMAT === false ? "sensor hilang" : null]],
     states: { h: 230, nodes: { SIANG: [160, 70, "SIANG: bunyi"], MALAM: [640, 70, "MALAM: flash"], AMAN: [400, 190, "AMAN: layar penuh"] }, edges: [["SIANG", "MALAM", "di bawah 200 selama 1 detik", -26], ["MALAM", "SIANG", "di atas 400 selama 1 detik", -26], ["MALAM", "AMAN", "tanpa data 1 detik (juga dari SIANG)", 0], ["AMAN", "SIANG", "data kembali", 0]], now: () => s.modules.ALAMAT === false ? "AMAN" : s.u.MALAM === undefined ? null : s.u.MALAM ? "MALAM" : "SIANG" },
     tryit: [["Redupkan ruang perlahan", "Brightness layar turun sampai 20 %", "Layar mengikuti logaritma cahaya"], ["Matikan lampu 2 detik", "Mode alarm: Flash (malam)", "Cahaya di bawah 200 selama 1 detik"], ["Tekan Uji alarm pada kedua mode", "Bunyi pada siang, flash pada malam", "Saluran output dipilih dari konteks"], ["Lepas kabel SDA saat program berjalan", "Sensor TERPUTUS dan layar 100 %", "Gagal ke kondisi yang aman"]],
     terms: [T.clear, ["Logaritma", "ukuran perbandingan: cahaya 10 kali lebih terang selalu menaikkan brightness dengan jumlah yang sama."], ["Fail-safe", "bila ada bagian yang rusak, sistem pindah ke kondisi yang paling aman."], T.hr] },
@@ -708,7 +708,7 @@ const EXPLAIN = {
       [2.2, "Pasien melakukan swipe ke kiri.", { x: [5, -5], at: 4 }],
       [2.4, "Setelah empat arah: ringkasan.", { out: "8 dari 9", oc: "#d6efd6", node: "TAMAT", at: 5 }]],
     flow: [["Mulai", "Hold 1 detik", "|if (perbaruiDekat() != 2) return", holdPct], ["Di dalam band", "Tinggi target ± 12", "|abs(tinggi - TARGET[nomor])", () => s.u.TARGET > 0 && s.prox !== null ? s.prox + " / " + s.u.TARGET : s.prox], ["Bertahan 1 s", "Keluar band: hitung dari nol", "|if (!tepat) waktuMasuk = millis()"], ["Timeout 8 s", "Lewat waktu dicatat luput", "|bool habis = millis() - waktuTugas > HABIS"], ["Arah", "Swipe dibandingkan dengan target", "|void latihanArah()", () => s.u.ARAH >= 0 ? DIRECTIONS[s.u.ARAH] : null], ["Ringkasan", "Benar dari 9 dan median waktu", "|void hasilTugas(bool benar)", () => s.u.BENAR === undefined ? null : s.u.BENAR + " benar"]],
-    states: { nodes: { SIAP: [100, 80, "SIAP"], JARAK: [320, 80, "TINGGI"], ARAH: [530, 80, "KANAN KIRI"], TAMAT: [730, 80, "SELESAI"] }, edges: [["SIAP", "JARAK", "tahan 1 s", 0], ["JARAK", "ARAH", "5 target", 0], ["ARAH", "TAMAT", "4 arah", 0], ["TAMAT", "JARAK", "tahan 1 detik: ulangi", -100]], now: () => ["SIAP", "JARAK", "ARAH", "TAMAT"][s.u.KEADAAN] },
+    states: { nodes: { SIAP: [100, 80, "SIAP"], JARAK: [320, 80, "TINGGI"], ARAH: [530, 80, "KANAN KIRI"], TAMAT: [730, 80, "SELESAI"] }, edges: [["SIAP", "JARAK", "tahan 1 s", 0], ["JARAK", "ARAH", "5 target", 0], ["ARAH", "TAMAT", "4 arah", 0], ["TAMAT", "JARAK", "tahan 1 detik: ulangi", -100]], now: () => ["SIAP", "JARAK", "ARAH", "TAMAT"][s.u.STATE] },
     tryit: [["Tahan tangan 1 detik", "Target tinggi pertama", "Latihan dimulai dengan sengaja"], ["Jaga titik biru di dalam band hijau", "TEPAT setelah 1 detik", "Tinggi berada pada target ± 12"], ["Diamkan tangan di luar band 8 detik", "LUPUT, lalu target berikutnya", "Pasien tidak tertahan pada satu target"], ["Swipe ke arah yang diminta", "TEPAT", "Arah sama dengan target"]],
     terms: [T.prox, T.ges, ["Feedback", "keterangan tentang hasil gerakan, yang membantu pasien memperbaiki gerakan berikutnya."]] },
 
@@ -723,12 +723,12 @@ const EXPLAIN = {
       [2.2, "Hold 1 detik: mengatur tirai.", { hold: [0, 100], at: 2 }],
       [1.6, "Tangan dari TAHAN harus diangkat dahulu.", { scene: "hand", hold: 0, v: [120, 10], out: "Tirai: 5", node: "ATUR", at: 3 }],
       [2, "Jarak tangan menentukan nilai 0 sampai 10.", { v: [10, 68], out: "Tirai: 6", at: 3 }],
-      [2.4, "Tangan diam 1,5 detik: nilai 6 disimpan.", { v: [68, 67], hold: [0, 100], barText: "diam", at: 4 }],
+      [2.4, "Tangan diam 1.5 detik: nilai 6 disimpan.", { v: [68, 67], hold: [0, 100], barText: "diam", at: 4 }],
       [2, "Tangan diangkat: kembali memilih alat.", { v: [67, 10], hold: 0, oc: "#d6efd6", node: "PILIH", at: 1 }],
       [2.4, "Swipe ke bawah, atau diam 30 detik: keluar.", { scene: "top", x: 0, y: [-5, 5], out: "DEKATKAN|KARTU", oc: "", node: "MASUK", at: 5 }]],
-    flow: [["Masuk", "Merah perawat, hijau pasien", "|void masuk(int hasil)", () => s.u.PERAN === undefined ? null : ROLES[s.u.PERAN]], ["Ganti mode", "Sensor diatur ulang untuk tiap state", "|void ganti(int baru)", () => ["MASUK", "PILIH", "ATUR"][s.u.KEADAAN]], ["Pilih alat", "Swipe kanan atau kiri", "|void pilih(const char *hasil)", () => s.u.ALAT === undefined ? null : DEVICES[s.u.ALAT]], ["Atur nilai", "Jarak menjadi 0 sampai 10", "skala.h|int perbaruiSkala()", () => s.u.KEADAAN === 2 && s.near10 >= 0 ? s.near10 : null], ["Simpan", "Diam 1,5 detik, lalu angkat", "|void atur()", () => s.u.ALAT === undefined ? null : s.u["NILAI" + s.u.ALAT]], ["Keluar", "Swipe bawah, atau 30 detik tanpa kegiatan", "|if (keadaan != MASUK && millis() - waktuGiat > HABIS)"]],
-    states: { nodes: { MASUK: [120, 80, "MASUK"], PILIH: [420, 80, "PILIH ALAT"], ATUR: [710, 80, "ATUR"] }, edges: [["MASUK", "PILIH", "kartu, lalu diangkat", -28], ["PILIH", "MASUK", "swipe bawah atau 30 s", -28], ["PILIH", "ATUR", "tahan 1 detik", -28], ["ATUR", "PILIH", "nilai disimpan", -28], ["ATUR", "MASUK", "30 detik tanpa kegiatan", -160]], now: () => ["MASUK", "PILIH", "ATUR"][s.u.KEADAAN] },
-    tryit: [["Kalibrasi putih, lalu dekatkan kartu merah dan angkat", "Pengguna: Perawat, tiga alat", "Perawat boleh mengatur tempat tidur"], ["Keluar, lalu masuk dengan kartu hijau", "Pengguna: Pasien, dua alat", "Hak pengguna dibedakan menurut role"], ["Swipe kanan atau kiri, lalu tahan 1 detik", "ATUR DENGAN JARAK", "Gesture memilih, tahan mengonfirmasi"], ["Dekatkan tangan, lalu diam 1,5 detik", "Nilai tersimpan", "Jarak cocok untuk nilai, gesture cocok untuk pilihan"], ["Matikan lampu ruang", "Panel menjadi gelap", "Cahaya di bawah 200 selama 1 detik"]],
+    flow: [["Masuk", "Merah perawat, hijau pasien", "|void masuk(int hasil)", () => s.u.PERAN === undefined ? null : ROLES[s.u.PERAN]], ["Ganti mode", "Sensor diatur ulang untuk tiap state", "|void ganti(int baru)", () => ["MASUK", "PILIH", "ATUR"][s.u.STATE]], ["Pilih alat", "Swipe kanan atau kiri", "|void pilih(const char *hasil)", () => s.u.ALAT === undefined ? null : DEVICES[s.u.ALAT]], ["Atur nilai", "Jarak menjadi 0 sampai 10", "skala.h|int perbaruiSkala()", () => s.u.STATE === 2 && s.near10 >= 0 ? s.near10 : null], ["Simpan", "Diam 1.5 detik, lalu angkat", "|void atur()", () => s.u.ALAT === undefined ? null : s.u["NILAI" + s.u.ALAT]], ["Keluar", "Swipe bawah, atau 30 detik tanpa kegiatan", "|if (state != MASUK && millis() - waktuGiat > HABIS)"]],
+    states: { nodes: { MASUK: [120, 80, "MASUK"], PILIH: [420, 80, "PILIH ALAT"], ATUR: [710, 80, "ATUR"] }, edges: [["MASUK", "PILIH", "kartu, lalu diangkat", -28], ["PILIH", "MASUK", "swipe bawah atau 30 s", -28], ["PILIH", "ATUR", "tahan 1 detik", -28], ["ATUR", "PILIH", "nilai disimpan", -28], ["ATUR", "MASUK", "30 detik tanpa kegiatan", -160]], now: () => ["MASUK", "PILIH", "ATUR"][s.u.STATE] },
+    tryit: [["Kalibrasi putih, lalu dekatkan kartu merah dan angkat", "Pengguna: Perawat, tiga alat", "Perawat boleh mengatur tempat tidur"], ["Keluar, lalu masuk dengan kartu hijau", "Pengguna: Pasien, dua alat", "Hak pengguna dibedakan menurut role"], ["Swipe kanan atau kiri, lalu tahan 1 detik", "ATUR DENGAN JARAK", "Gesture memilih, tahan mengonfirmasi"], ["Dekatkan tangan, lalu diam 1.5 detik", "Nilai tersimpan", "Jarak cocok untuk nilai, gesture cocok untuk pilihan"], ["Matikan lampu ruang", "Panel menjadi gelap", "Cahaya di bawah 200 selama 1 detik"]],
     terms: [T.rgb, T.ges, T.prox, ["Mode", "state yang menentukan arti gerakan. Mode yang aktif selalu ditampilkan, agar pengguna tidak salah mengira."], ["Peran", "jenis pengguna yang menentukan apa yang boleh diatur."]] },
 
   p11: { data: [["P", "waktu (ms), nilai raw, tinggi (0 tinggi sampai 100 rendah), ada tangan (0/1), tahan (%)"], U_LINE],
@@ -739,7 +739,7 @@ const EXPLAIN = {
       [2.6, "Tangan naik: pantulan melemah, dan sel darah putih ikut naik.", { hold: 0, v: [150, 40], out: "naik", node: "MAIN", at: 2 }],
       [2.6, "Tangan turun: sel darah putih turun.", { v: [40, 110], out: "turun", at: 2 }],
       [2.4, "Sel menyentuh bakteri dan memakannya (fagositosis).", { v: [110, 62], out: "+1", oc: "#d6efd6", at: 4 }],
-      [2.6, "Menyentuh plak atau dinding mengurangi satu nyawa. Selama 1,5 detik berikutnya sel kebal.", { v: [62, 135], out: "−1 nyawa", oc: "#f8d6d6", at: 4 }],
+      [2.6, "Menyentuh plak atau dinding mengurangi satu nyawa. Selama 1.5 detik berikutnya sel kebal.", { v: [62, 135], out: "−1 nyawa", oc: "#f8d6d6", at: 4 }],
       [2.4, "Tangan pergi: game berhenti sementara, sehingga pengguna dapat beristirahat.", { v: [135, 8], out: "PAUSE", oc: "#fff1c9", at: 3 }],
       [2.2, "Tangan kembali: game dilanjutkan.", { v: [8, 56], out: "lanjut", oc: "", at: 3 }]],
     flow: [["Mulai", "Hold 1 detik", "|perbaruiDekat() == 2", holdPct], ["Jarak", "Akar dari pantulan, agar langkahnya sama besar", "skala.h|float posisiTangan()", () => s.raw], ["Tinggi", "Dihaluskan supaya tidak bergetar", "|tinggi += PELAN * (baru - tinggi)", () => s.state11 === 1 ? s.prox : null], ["Ada tangan", "Tanpa tangan, game pause", "|if (halus < pJauh - 6) return false;", () => s.state11 === 1 ? (s.near ? "ada" : "kosong") : null], ["Game", "Halaman menghitung tabrakan dan skor", "|Serial.printf(\"P,", () => s.game ? s.game.eaten + " bakteri" : null]],
@@ -780,7 +780,7 @@ const SCENE = {
   hand(p) {
     const cm = Math.min(18, 3.6 * Math.sqrt(255 / Math.max(1, p.v))), y = 258 - cm * 11, k = Math.max(.12, Math.min(1, p.v / 160));
     return MODULE + hand(190, y) + ARROW(195, 262, 180, y + 4, IR, 4, .9) + ARROW(232, y + 4, 215, 262, BACK, 2 + 7 * k, k)
-      + X(96, 262 - cm * 4, "inframerah", 16, IR) + (p.v > 40 ? X(300, 248, "pantulan", 16, BACK) : "") + X(200, 318, "nilai " + Math.round(p.v), 19, INK, "middle", 'font-weight="700"') + pcScreen(p);
+      + X(96, 262 - cm * 4, "infrared", 16, IR) + (p.v > 40 ? X(300, 248, "pantulan", 16, BACK) : "") + X(200, 318, "nilai " + Math.round(p.v), 19, INK, "middle", 'font-weight="700"') + pcScreen(p);
   },
   light(p) {
     const k = Math.min(1, p.L / 900);
@@ -813,7 +813,7 @@ const SCENE = {
     const cx = p.dir > 0 ? 160 + 190 * p.m : 350 - 190 * p.m, w = (p.msg || "").length * 10 + 22, pull = x => LINE(x, 70, x, 92, "#e07b00", 3) + R(x - 8, 92, 16, 46, "#dcbf8a", 3, 'stroke="#8a6d1b"') + LINE(x, 138, x, x < 350 ? 190 : 235, "#e07b00", 3);
     return R(30, 130, 96, 150, "#26292c", 8) + X(78, 190, "ESP32", 16, "#fff") + X(78, 210, "C3", 16, "#fff") + LINE(126, 190, 420, 190, "#d3262c", 5) + LINE(126, 235, 420, 235, "#7a4a3f", 5) + X(146, 178, "SDA", 16, "#d3262c", "start") + X(146, 250, "SCL", 16, "#7a4a3f", "start")
       + R(420, 120, 120, 160, "#5b2c83", 8) + R(456, 168, 48, 66, "#222", 4) + X(480, 146, "APDS-9960", 17, "#fff") + X(480, 258, "0x39", 18, "#fff")
-      + (p.pu ? LINE(310, 70, 400, 70, "#e07b00", 4) + pull(320) + pull(385) + X(352, 50, "3,3 V", 17, "#e07b00") + X(300, 115, "pull-up", 16, MUTED, "end") : "")
+      + (p.pu ? LINE(310, 70, 400, 70, "#e07b00", 4) + pull(320) + pull(385) + X(352, 50, "3.3 V", 17, "#e07b00") + X(300, 115, "pull-up", 16, MUTED, "end") : "")
       + (p.msg ? R(cx - w / 2, 140, w, 34, p.dir > 0 ? "#d9e8fa" : "#d6efd6", 6, `stroke="${p.dir > 0 ? BLUE : "#1b7a1b"}" stroke-width="2"`) + X(cx, 157, p.msg, 17, INK, "middle", 'font-weight="700"') : "");
   },
 };
@@ -1346,9 +1346,9 @@ function drawScan(fresh) {
     : !known ? ["BUKAN SCANNER", "shut", "Board berisi program lain. Tekan Upload program."]
     : ok ? ["APDS-9960 DITEMUKAN", "open", "Kabel benar. Lanjutkan dengan tab Cek sensor."]
     : s.u["SCL dan SDA tertukar"] ? ["SDA DAN SCL TERTUKAR", "alarm", "Tukar kedua kabel: SDA ke GPIO6 dan SCL ke GPIO7."]
-    : !s.u.SDA && !s.u.SCL ? ["TIDAK ADA PULL-UP", "alarm", "Kedua jalur tidak ditarik ke 3,3 V. Periksa kabel VCC ke 3V3, GND, SDA, dan SCL."]
-    : !s.u.SDA ? ["KABEL SDA", "alarm", "SDA tidak ditarik ke 3,3 V. Periksa kabel SDA ke GPIO6."]
-    : !s.u.SCL ? ["KABEL SCL", "alarm", "SCL tidak ditarik ke 3,3 V. Periksa kabel SCL ke GPIO7."]
+    : !s.u.SDA && !s.u.SCL ? ["TIDAK ADA PULL-UP", "alarm", "Kedua jalur tidak ditarik ke 3.3 V. Periksa kabel VCC ke 3V3, GND, SDA, dan SCL."]
+    : !s.u.SDA ? ["KABEL SDA", "alarm", "SDA tidak ditarik ke 3.3 V. Periksa kabel SDA ke GPIO6."]
+    : !s.u.SCL ? ["KABEL SCL", "alarm", "SCL tidak ditarik ke 3.3 V. Periksa kabel SCL ke GPIO7."]
     : s.found.length ? ["0x39 TIDAK ADA", "shut", "Ada modul lain, tetapi APDS-9960 tidak merespon."]
     : ["TIDAK ADA RESPON", "alarm", "Pull-up ada, tetapi tidak ada modul yang merespon. Periksa solder pin header dan kabel GND."];
   put("scanS", t); $("scanS").className = "lock big2 " + c; put("scanWhy", why);
@@ -1386,7 +1386,7 @@ document.addEventListener("click", e => {
   if (b) show(b.dataset.tab);
   if (c) send(c.dataset.send);
 });
-const WIRES = [["VCC", "3V3", "Listrik 3,3 V untuk sensor (kuning)", "#e3b505"], ["GND", "GND", "Ground, acuan 0 V bersama (oranye)", "#e8761e"], ["SDA", "GPIO6", "Data I2C (merah)", "#d3262c"], ["SCL", "GPIO7", "Clock I2C (cokelat)", "#7a4a3f"], ["USB", "port USB PC", "Listrik untuk board dan data ke halaman", "#4c5560"]];
+const WIRES = [["VCC", "3V3", "Listrik 3.3 V untuk sensor (kuning)", "#e3b505"], ["GND", "GND", "Ground, acuan 0 V bersama (oranye)", "#e8761e"], ["SDA", "GPIO6", "Data I2C (merah)", "#d3262c"], ["SCL", "GPIO7", "Clock I2C (cokelat)", "#7a4a3f"], ["USB", "port USB PC", "Listrik untuk board dan data ke halaman", "#4c5560"]];
 const lightWire = n => document.querySelectorAll("#kabelGambar [data-wire]").forEach(g => g.setAttribute("opacity", !n || g.dataset.wire === n ? "1" : ".12"));
 if (window.CIRCUIT) $("kabelGambar").innerHTML = window.CIRCUIT;      // already in the page when it is published
 for (const [n, to, what, color] of WIRES) {
