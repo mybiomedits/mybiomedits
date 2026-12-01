@@ -16,4 +16,7 @@ window.SITE = {
     { id: 'circuit-calculator', name: 'Circuit calculator', text: 'Divider, RC filter, instrumentation amplifier and ADC resolution.' },
     { id: 'number-converter', name: 'Number and register converter', text: "Binary, hex, two's complement, IEEE 754 float and Q format." },
   ],
+  hmi: [
+    { href: 'hmi-apds9960/', name: 'HMI Experiments', text: 'Touchless interface experiments with an ESP32-C3 and an APDS-9960 sensor.' },
+  ],
 };

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8765; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Antarmuka Tanpa Sentuh</title>
+<link rel="stylesheet" href="style.css?v=9e63e3fe">
+</head>
+<body>
+<header>
+  <h1>Antarmuka Tanpa Sentuh</h1>
+  <button id="usb" class="primary">Hubungkan USB</button>
+  <button id="py">Lewat Python</button>
+  <button id="play">Putar rekaman</button>
+  <span id="status" role="status">TIDAK TERHUBUNG</span>
+</header>
+<nav id="tabs" role="tablist"></nav>
+<p id="notice" hidden></p>
+<main>
+  <section id="mulai" class="tab">
+    <div class="two">
+      <div class="card">
+        <h2>Sensor APDS-9960</h2>
+        <ul id="modules"></ul>
+      </div>
+      <div class="card">
+        <h2>Memulai</h2>
+        <ol>
+          <li>Rakit rangkaian, hubungkan USB-C, lalu pasang I2C scanner untuk memeriksa kabel: <button class="primary" data-install="000_scan_i2c">Pasang</button></li>
+          <li>Bila alamat 0x39 ditemukan, pasang program cek sensor: <button class="primary" data-install="00_cek_sensor">Pasang</button> Program lain ada di tab <b>Pasang program</b>.</li>
+          <li>Pakai Chrome atau Edge di komputer, dan tutup Serial Monitor.</li>
+          <li>Tekan <b>Hubungkan USB</b>. Bila aplikasi Python <code>hmi_pc.py</code> sedang memakai USB, tekan <b>Lewat Python</b>.</li>
+        </ol>
+        <p class="hint">Data tidak dikirim ke internet.</p>
+      </div>
+    </div>
+  </section>
+  <section id="scan" class="tab"><p class="bar tools"><button class="primary" data-install="000_scan_i2c">Pasang program</button><button data-code="000_scan_i2c">Lihat kode</button></p>
+    <div class="two"><div class="card"><p class="lock big2" id="scanS">---</p><p class="mid" id="scanWhy"></p><div id="scanGrid"></div></div>
+      <div class="card"><p class="label">Pull-up pada SDA (GPIO6)</p><p class="mid" id="scanSda">---</p><p class="label">Pull-up pada SCL (GPIO7)</p><p class="mid" id="scanScl">---</p><p class="label">Alamat yang menjawab</p><p class="mid" id="scanList">---</p>
+        <p class="hint">Alamat I2C adalah nomor setiap modul pada jalur yang sama. APDS-9960 selalu memakai 0x39. Pull-up adalah resistor pada modul yang menarik jalur ke 3,3 V.</p></div></div>
+  </section>
+  <section id="dekat" class="tab"><p class="bar tools"><button class="primary" data-install="01_dekat">Pasang program</button><button data-code="01_dekat">Lihat kode</button></p>
+    <div class="two">
+      <div class="page"><div id="cincin"><span id="tombol">---</span></div><p class="label">Singkat: lampu. Tahan 1 detik: panggil perawat.</p></div>
+      <div class="card"><p class="label">Kedekatan (0–255)</p><p class="big" id="pr">---</p><p class="label">Lampu</p><p class="mid" id="lampu">MATI</p><p class="label">Perawat</p><p class="mid" id="perawat">---</p></div>
+    </div>
+  </section>
+  <section id="cahaya" class="tab"><p class="bar tools"><button class="primary" data-install="02_cahaya">Pasang program</button><button data-code="02_cahaya">Lihat kode</button></p>
+    <div class="two">
+      <div id="pasien"><p class="label">Pasien 204</p><p class="vital">HR 72 <span>bpm</span></p><p class="vital">SpO2 98 <span>%</span></p></div>
+      <div class="card"><p class="label">Cahaya ruang</p><p class="big" id="lux">---</p><p class="label">Tampilan</p><p class="mid" id="tema">---</p><canvas id="grafik" width="360" height="200" aria-label="Cahaya 12 detik terakhir"></canvas></div>
+    </div>
+  </section>
+  <section id="warna" class="tab"><p class="bar tools"><button class="primary" data-install="03_warna">Pasang program</button><button data-code="03_warna">Lihat kode</button></p>
+    <div class="two">
+      <div><div id="kartu" class="menu four"></div><p class="bar"><button id="putih" class="primary">Kalibrasi putih</button><span id="ajar"></span></p></div>
+      <div class="card"><p class="label">Warna terbaca</p><div id="contoh"></div><p class="mid" id="persen">---</p><p class="label">Jarak warna</p><p class="mid" id="beda">---</p><p class="label">Status</p><p class="mid" id="kartuEv">---</p></div>
+    </div>
+  </section>
+  <section id="gesture" class="tab"><p class="bar tools"><button class="primary" data-install="04_gesture">Pasang program</button><button data-code="04_gesture">Lihat kode</button></p>
+    <div class="two">
+      <div class="page"><p class="label">Halaman</p><p class="huge" id="halaman">1</p><p class="label">Ukuran teks <span id="teks">100</span> %</p></div>
+      <div class="card"><p class="label">Gesture</p><p class="huge" id="arah">---</p><p class="mid" id="arahNama"></p></div>
+    </div>
+  </section>
+  <section id="proyek" class="tab"><p class="bar tools"><button class="primary" data-install="05_gabungan">Pasang program</button><button data-code="05_gabungan">Lihat kode</button></p><div id="ctBox">
+    <div class="two">
+      <div id="viewer"><img id="ct" alt="Potongan CT" src="scans/ct01.jpg" draggable="false"></div>
+      <div class="card"><p class="lock" id="kunci">---</p><p class="label">Perintah</p><p class="mid" id="cmd">---</p><p class="label">Gambar</p><p class="mid" id="nomor">1 / 12</p>
+        <p class="label">Tangan ditahan</p><progress id="dwell" max="100" value="0"></progress><ol id="riwayat"></ol></div>
+    </div>
+    <p class="hint">CT: Visible Human Project, courtesy of the U.S. National Library of Medicine.</p>
+  </div></section>
+  <section id="daftar" class="tab"><h2>Sepuluh proyek</h2><p class="hint">Pilih proyek, tekan Pasang program, lalu halaman terhubung sendiri. Putar rekaman menampilkan contoh tanpa board.</p><div id="daftarKartu"></div></section>
+  <section id="kode" class="tab">
+    <div class="bar"><label>Program <select id="kodePilih"></select></label><button id="kodeZip" class="primary">Unduh proyek (ZIP)</button><button id="kodeUnduh">Unduh file ini</button><button id="kodeSalin">Salin</button><button id="kodeBalik">Kembalikan asli</button><button id="kodePasang" data-install="00_cek_sensor">Pasang program asli</button></div>
+    <div id="kodeFiles" role="tablist"></div>
+    <div id="kodeBox"><pre id="kodeNomor" aria-hidden="true"></pre><textarea id="kodeTeks" spellcheck="false" wrap="off" autocomplete="off" aria-label="Kode sumber"></textarea></div>
+    <p class="hint" id="kodeInfo"></p>
+    <p class="hint">Di Arduino IDE: ekstrak ZIP, buka file .ino, pilih ESP32C3 Dev Module, aktifkan USB CDC On Boot, lalu Upload.</p>
+  </section>
+  <section id="pasang" class="tab"><div class="card"><h2>Pasang program dari browser</h2>
+    <ol><li>Hubungkan ESP32-C3 SuperMini dengan kabel data USB-C. Tutup Serial Monitor dan hmi_pc.py.</li>
+      <li>Tekan <b>Pasang</b>, lalu pilih port <b>USB JTAG/serial debug unit</b>. Arduino IDE tidak diperlukan.</li>
+      <li>Bila gagal, tahan BOOT, tekan RST sebentar, lepaskan BOOT, lalu coba lagi.</li></ol>
+    <p class="hint">Memasang program mengganti program yang ada di board. File bin ditulis pada alamat 0x0.</p>
+    <table><thead><tr><th>Program</th><th></th><th>Ukuran</th><th>File</th><th>Kode</th><th>Arduino</th></tr></thead><tbody id="pasangTabel"></tbody></table></div></section>
+  <section id="uji" class="tab">
+    <div class="bar"><label>Peserta <input id="who" value="P1" size="5" maxlength="10"></label>
+      <label>Sensor <select id="ujiSensor"><option value="gesture">Gesture</option><option value="dekat">Tekan singkat / lama</option><option value="warna">Kartu warna</option></select></label>
+      <button id="ujiMulai" class="primary">Mulai 10 percobaan</button><button id="ujiDiam">Salah picu 30 detik</button><button id="ujiStop">Hentikan</button><button id="ujiCsv">Simpan CSV</button></div>
+    <div class="two"><div class="card stage"><p class="huge" id="ujiTarget">Pilih uji</p><p class="mid" id="ujiHint">Pakai program 05 atau program sensor yang diuji.</p></div>
+      <div class="card"><h2>Hasil</h2><table id="ujiTabel"></table></div></div>
+  </section>
+</main>
+<dialog id="pasangDialog"><h2 id="pasangJudul"></h2><p id="pasangText" role="status"></p><progress id="pasangBar" max="100" value="0"></progress>
+  <details><summary>Rincian</summary><pre id="pasangLog"></pre></details><p class="bar"><button id="pasangUlang" class="primary" hidden>Coba lagi</button><button id="pasangTutup">Tutup</button></p></dialog>
+<script src="demo_data.js?v=43a1728f"></script>
+<script src="firmware/manifest.js?v=1ed7c7a8"></script>
+<script src="arduino/source.js?v=eb279cee"></script>
+<script src="projects.js?v=89094cd4"></script>
+<script src="app.js?v=15263caa"></script>
+<script src="install.js?v=d5b66408"></script>
+<script src="code.js?v=0305b65b"></script>
+</body>
+</html>

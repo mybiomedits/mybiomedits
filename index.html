@@ -6,12 +6,14 @@
 <noscript>This site needs JavaScript.</noscript>
 <section id="news" style="margin-bottom:44px" hidden><h2 style="margin-top:0">Announcements</h2><ul class="list" id="newsList"></ul></section>
 <h2 id="tools" style="margin-top:0">Tools</h2><ul class="list" id="toolList"></ul>
+<section id="hmi" hidden><h2>HMI</h2><ul class="list" id="hmiList"></ul></section>
 </main>
 <script src="content.js"></script><script src="assets/dsp.js"></script><script src="assets/site.js"></script><script>
 const {$,el,css}=Lab,S=SITE,item=(h,href,t,...x)=>el('li',{},href?el('a',{href,textContent:h,...x[0]}):el('h3',{textContent:h}),...(t?[el('p',{textContent:t})]:[]),...x.slice(1));
 
 $('news').hidden=!S.announcements.length;S.announcements.forEach(a=>$('newsList').append(item(a.date,'',a.text)));
 S.tools.forEach(t=>$('toolList').append(item(t.name,`tools/${t.id}.html`,t.text)));
+$('hmi').hidden=!S.hmi.length;S.hmi.forEach(h=>$('hmiList').append(item(h.name,h.href,h.text)));
 function strip(){const c=$('strip'),W=c.clientWidth,H=c.clientHeight,r=devicePixelRatio||1,mm=5,g=c.getContext('2d');c.width=W*r;c.height=H*r;g.scale(r,r);
  for(const [k,col] of [[1,'--grid'],[5,'--grid2']]){g.strokeStyle=css(col);g.lineWidth=k===1?.6:1;g.beginPath();for(let x=.5;x<W;x+=mm*k){g.moveTo(x,0);g.lineTo(x,H)}for(let y=.5;y<H;y+=mm*k){g.moveTo(0,y);g.lineTo(W,y)}g.stroke()}
  const fs=500,y=DSP.synth({kind:'ecg',fs,seconds:W/(25*mm)+.1,bpm:72});g.strokeStyle=css('--trace');g.lineWidth=1.8;g.lineJoin='round';g.beginPath();y.forEach((v,i)=>g.lineTo(i/fs*25*mm,H*.68-v*10*mm));g.stroke()}
