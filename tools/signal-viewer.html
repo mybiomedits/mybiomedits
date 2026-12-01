@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Signal viewer and FFT</title><link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css"></head><body>
+<title>Signal viewer and FFT</title><link rel="icon" href="../assets/icon.svg?v=yzd"><link rel="stylesheet" href="../assets/style.css"></head><body>
 <main class="wrap"><h1>Signal viewer and FFT</h1><p class="muted">Open a CSV or text recording. It stays on your computer.</p>
 <div class="tool"><div class="controls"><label>CSV file<input id="file" type="file" accept=".csv,.txt,.tsv"></label><label>Signal column<select id="col"></select></label><label>Time column (seconds)<select id="tc"></select></label><label>Sampling rate (Hz)<input id="fs" type="number" step="any" value="250" ></label>
 <div class="two"><label>From (s)<input id="a" type="number" step="any" value="0" ></label><label>To (s)<input id="b" type="number" step="any" value="5" ></label></div><button id="all">Show whole recording</button><p class="err" id="err" role="alert"></p></div>

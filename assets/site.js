@@ -37,7 +37,7 @@
     for (let i = Math.ceil(a / s - 1e-9); i * s <= b + s * 1e-9; i++) o.push(+(i * s).toPrecision(10)); return o;
   }
   // series: [{x:[],y:[],color?,name?}]. Long series are drawn as per-pixel min/max so peaks survive. Named series get a legend.
-  // o: x and y (ranges), xl and yl (labels), vline (x value), hline (y value), cursor (x value whose readings the legend shows).
+  // o: x and y (ranges), logx (logarithmic x axis; needs x above 0), xl and yl (labels), vline (x value), hline (y value), cursor (x value whose readings the legend shows).
   function plot(cv, series, o = {}) {
     cv._args = [series, o];
     const W = cv.clientWidth, H = cv.clientHeight, r = devicePixelRatio || 1; if (!W) return;
@@ -51,10 +51,11 @@
     if (!isFinite(x0) || !isFinite(x1)) return; if (x0 === x1) x1 = x0 + 1;
     if (!isFinite(y0)) { y0 = 0; y1 = 1; } if (y0 === y1) { y0 -= 1; y1 += 1; }
     if (!o.y) { const m = (y1 - y0) * .06; y0 -= m; y1 += m; }
-    const L = 62, R = W - 14, T = 26, B = H - 40, X = v => L + (v - x0) / (x1 - x0) * (R - L), Y = v => B - (v - y0) / (y1 - y0) * (B - T);
+    const L = 62, R = W - 14, T = 26, B = H - 40, lx = o.logx && x0 > 0, X = v => L + (lx ? Math.log(Math.max(v, 1e-300) / x0) / Math.log(x1 / x0) : (v - x0) / (x1 - x0)) * (R - L), Y = v => B - (v - y0) / (y1 - y0) * (B - T);
     g.font = '12px ' + css('--ui'); g.strokeStyle = css('--line'); g.fillStyle = css('--muted'); g.lineWidth = 1;
     const line = (a, b, c, d) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };
-    g.textAlign = 'center'; for (const t of ticks(x0, x1, Math.max(2, W / 110))) { line(X(t), T, X(t), B); g.fillText(t, Math.min(X(t), W - 16), B + 15); }
+    g.textAlign = 'center'; const decades = Math.log10(x1 / x0), logTicks = () => { const o = []; for (let k = Math.floor(Math.log10(x0)); k <= Math.log10(x1); k++) for (const m of (R - L) / decades > 150 ? [1, 2, 5] : (R - L) / decades > 80 ? [1, 3] : [1]) { const t = +(m * 10 ** k).toPrecision(3); if (t >= x0 && t <= x1) o.push(t); } return o; };
+    for (const t of lx ? logTicks() : ticks(x0, x1, Math.max(2, W / 110))) { line(X(t), T, X(t), B); g.fillText(t, Math.min(X(t), W - 16), B + 15); }
     g.textAlign = 'right'; for (const t of ticks(y0, y1, 5)) { line(L, Y(t), R, Y(t)); g.fillText(Math.abs(t) >= 1e6 ? t.toExponential(1) : t, L - 6, Y(t) + 4); }
     g.textAlign = 'center'; g.fillText(o.xl || '', (L + R) / 2, H - 7); g.textAlign = 'left'; g.fillText(o.yl || '', L, 16);
     const val = v => isFinite(v) ? +v.toPrecision(5) : '---', inX = v => Number.isFinite(v) && v >= x0 && v <= x1, cur = inX(o.cursor) ? o.cursor : null;
@@ -70,7 +71,7 @@
       g.strokeStyle = css(s.color || '--accent'); g.beginPath(); let px = null, lo, hi, last, pen = false;
       const flush = () => { if (px === null) return; pen ? g.lineTo(px, lo) : g.moveTo(px, lo); pen = true; if (hi !== lo) g.lineTo(px, hi); if (last !== hi) g.lineTo(px, last); };
       for (let i = 0; i < s.x.length; i++) {
-        if (s.x[i + 1] < x0 || s.x[i - 1] > x1 || !isFinite(s.y[i])) continue;
+        if (s.x[i + 1] < x0 || s.x[i - 1] > x1 || (lx && s.x[i] <= 0) || !isFinite(s.y[i])) continue;
         const exact = X(s.x[i]), p = s.x.length > W ? Math.round(exact) : exact, y = Y(Math.max(-1e30, s.y[i]));
         if (p !== px) { flush(); px = p; lo = hi = last = y; } else { lo = Math.min(lo, y); hi = Math.max(hi, y); last = y; }
       }
@@ -85,7 +86,7 @@
       g.setLineDash([7, 4]); line(L, h, R, h); const ty = h - T < 20 ? h + 4 : h - 20; g.fillStyle = css('--panel'); g.fillRect(R - w - 10, ty, w + 8, 16); g.fillStyle = css('--fg'); g.textAlign = 'left'; g.fillText(t, R - w - 6, ty + 12);
     }
     g.setLineDash([]); if (cur !== null) { g.strokeStyle = css('--muted'); line(px(cur), T, px(cur), B); }
-    cv._map = { x: p => x0 + (p - L) / (R - L) * (x1 - x0), y: p => y0 + (B - Math.min(B, Math.max(T, p))) / (B - T) * (y1 - y0), Y: py };
+    cv._map = { x: p => lx ? x0 * (x1 / x0) ** ((p - L) / (R - L)) : x0 + (p - L) / (R - L) * (x1 - x0), y: p => y0 + (B - Math.min(B, Math.max(T, p))) / (B - T) * (y1 - y0), Y: py };
   }
   // Hovering over one of the canvases shows the readings at that x position in all of them.
   function link(list) {

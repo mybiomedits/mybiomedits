@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Serial plotter and logger</title><link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css">
+<title>Serial plotter and logger</title><link rel="icon" href="../assets/icon.svg?v=yzd"><link rel="stylesheet" href="../assets/style.css">
 <style>.controls fieldset{display:grid;gap:10px;margin:0}.controls .bar{margin:0}#chans{display:grid;gap:6px}.chan{grid-template-columns:12px minmax(0,1fr) 104px;align-items:center;gap:8px;font-weight:400}.chan i{height:4px}.chan span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tset,#sset{display:grid;gap:10px}small{line-height:1.4}@media(min-width:821px){.controls{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}</style></head><body>
 <main class="wrap"><h1>Serial plotter and logger</h1><p class="muted">Connect an Arduino or ESP32 by USB. Send one line per sample, for example “512” or “ecg:512,ppg:300”.</p>
 <div class="tool"><div class="controls"><label>Baud rate<select id="baud"><option value="115200">115200</option><option value="9600">9600</option><option value="19200">19200</option><option value="38400">38400</option><option value="57600">57600</option><option value="230400">230400</option><option value="460800">460800</option><option value="921600">921600</option></select></label>

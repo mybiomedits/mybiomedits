@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Filter code generator</title><link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css"><style>#fileBox:not([hidden]){display:grid;gap:12px}</style></head><body>
-<main class="wrap"><h1>Filter code generator</h1><p class="muted">Design a filter, check its response, and download C and Python code that perform the same arithmetic in the same order.</p>
+<title>Filter code generator</title><link rel="icon" href="../assets/icon.svg?v=yzd"><link rel="stylesheet" href="../assets/style.css"><style>#fileBox:not([hidden]){display:grid;gap:12px}</style></head><body>
+<main class="wrap"><h1>Filter code generator</h1><p class="muted">Design a filter, check its response, and download C and Python code that perform the same arithmetic in the same order, in floating point or with integers.</p>
 <div class="tool"><div class="controls">
 <label>Target signal<select id="sig"><option value="synth">Synthetic ECG with mains and wander</option><option value="file">My own file (CSV or text)</option></select></label>
 <div id="fileBox" hidden><label>File<input id="file" type="file" accept=".csv,.txt,.tsv,.dat,text/*"></label><label id="colRow" hidden>Column<select id="col"></select></label></div>
@@ -12,7 +12,8 @@
 <label>Sampling rate (Hz)<input id="fs" type="number" step="any" value="250" ></label><label>Cutoff (Hz)<input id="f1" type="number" step="any" value="40" ></label><label>Upper cutoff (Hz)<input id="f2" type="number" step="any" value="100" ></label><label>Order<input id="order" type="number" step="any" value="4" min="1" max="8"></label>
 <label>Number of taps<input id="taps" type="number" step="any" value="51" ></label><label>Window<select id="win"><option value="hamming">Hamming</option><option value="hann">Hann</option><option value="blackman">Blackman</option><option value="rect">Rectangular</option></select></label>
 <label>Q factor<input id="q" type="number" step="any" value="30" ></label><label>Window length (samples)<input id="len" type="number" step="any" value="8" ></label>
-<label>Arithmetic<select id="prec"><option value="single">float, 32-bit (microcontrollers)</option><option value="double">double, 64-bit</option></select></label>
+<label>Arithmetic<select id="prec"><option value="single">float, 32-bit (microcontrollers)</option><option value="double">double, 64-bit</option><option value="int16">integer, 16-bit coefficients</option><option value="int32">integer, 32-bit coefficients</option></select></label>
+<label>Sample size (bits)<input id="adc" type="number" step="1" min="4" max="24" value="12"></label>
 <label>Name in code (optional)<input id="name" placeholder="automatic" spellcheck="false"></label><p class="err" id="err" role="alert"></p></div>
 <div><canvas class="plot" id="mag"></canvas><canvas class="plot" id="time"></canvas><p id="loading" role="status" class="muted" hidden>Loading the example...</p><canvas class="plot" id="spec"></canvas><div class="bar"><button id="df">Download filtered signal</button></div><p id="info" class="muted"></p>
 <h3>C</h3><div class="bar"><button class="main" id="dc">Download .h</button><button id="cc">Copy</button></div><pre id="c" tabindex="0"></pre>
@@ -33,7 +34,7 @@ function design(){
 }
 const autoName=()=>{const f=$('family').value;return f==='butter'||f==='fir'?f+'_'+$('type').value:f};
 function layout(){const f=$('family').value,ts=f==='butter'||f==='fir',b=ts&&/band/.test($('type').value);
- row('type',ts);row('f1',f!=='ma');row('f2',b);row('order',f==='butter');row('taps',f==='fir');row('win',f==='fir');row('q',f==='notch');row('len',f==='ma');
+ row('type',ts);row('f1',f!=='ma');row('f2',b);row('order',f==='butter');row('taps',f==='fir');row('win',f==='fir');row('q',f==='notch');row('len',f==='ma');row('adc',/int/.test($('prec').value));
  $('f1').closest('label').firstChild.textContent=f==='notch'?'Notch frequency (Hz)':b?'Lower cutoff (Hz)':f==='fir'?'Cutoff, -6 dB (Hz)':'Cutoff (Hz)'}
 // Target signal: {fs, y, unit, title} or null for the synthetic ECG, whose rate follows the filter.
 let target=null,table=null,out=null;
@@ -63,24 +64,26 @@ $('file').addEventListener('change',async()=>{const f=$('file').files[0];if(!f)r
 $('col').addEventListener('input',column);
 const btn=on=>['dc','cc','dp','cp'].forEach(i=>$(i).disabled=!on);
 $('family').addEventListener('input',()=>{if($('family').value==='notch')$('f1').value=50});
-const go=live(['sig','col','v0','vl','family','type','fs','f1','f2','order','taps','win','q','len','prec','name'],()=>{
- layout();const fs=num('fs');let [f,about]=design();const single=$('prec').value==='single',r=single?Math.fround:v=>v;
+const go=live(['sig','col','v0','vl','family','type','fs','f1','f2','order','taps','win','q','len','prec','adc','name'],()=>{
+ layout();const fs=num('fs');let [f,about]=design();const prec=$('prec').value,single=prec==='single',bits=prec==='int16'?16:prec==='int32'?32:0,r=single?Math.fround:v=>v;
  about+=`, fs = ${fs} Hz`+($('family').value==='ma'?'':`, f = ${num('f1')}`+(!$('f2').closest('label').hidden?` to ${num('f2')}`:'')+' Hz');
  // Analyse the coefficients that the code will really contain.
- const g=f.sos?{sos:f.sos.map(s=>s.map(r))}:{fir:f.fir.map(r)};
- if(g.sos&&!DSP.stable(g.sos))throw new Error('This filter is unstable in the selected arithmetic. Use 64-bit, a lower order or a higher cutoff.');
- gen=DSP.generate(f,{name:$('name').value.trim()||autoName(),single,about});$('c').textContent=gen.c;$('py').textContent=gen.py;btn(true);
- const x=[],y=[];for(let i=0;i<=1200;i++){const w=Math.PI*i/1200,h=DSP.at(g,w);x.push(w*fs/2/Math.PI);y.push(Math.max(-200,20*Math.log10(Math.hypot(...h)+1e-12)))}
- plot($('mag'),[{x,y}],{xl:'Frequency (Hz)',yl:'Magnitude (dB)',y:[-100,10]});
- out=null;$('df').disabled=true;const wait=$('sig').value!=='synth'&&!target;$('loading').hidden=!pending;['time','spec'].forEach(i=>$(i).hidden=wait);$('viewRow').hidden=$('df').hidden=wait;
- if(!wait){const n0=Math.min(200000,Math.max(64,Math.round(fs*10))),raw=target?target.y:DSP.synth({kind:'ecg',fs,seconds:n0/fs,bpm:72,mains:.15,wander:.2,noise:.03}),flt=DSP.run(g,raw,r),a=Math.max(0,num('v0')),len=num('vl');
+ const q=bits?DSP.quantize(f,bits):null,g=q?DSP.real(q):f.sos?{sos:f.sos.map(s=>s.map(r))}:{fir:f.fir.map(r)};
+ if(g.sos&&!DSP.stable(g.sos))throw new Error(bits===16?'This filter is unstable with 16-bit integer coefficients. Use 32-bit integers, a lower order or a higher cutoff.':'This filter is unstable in the selected arithmetic. Use 64-bit, a lower order or a higher cutoff.');
+ const opt={name:$('name').value.trim()||autoName(),single,about};gen=q?DSP.generateInt(q,opt):DSP.generate(f,opt);$('c').textContent=gen.c;$('py').textContent=gen.py;btn(true);
+ const x=[],y=[],y0=[],dBm=h=>Math.max(-200,20*Math.log10(Math.hypot(...h)+1e-12));let worst=0;for(let i=0;i<=1200;i++){const w=Math.PI*i/1200,h=DSP.at(g,w);x.push(w*fs/2/Math.PI);y.push(dBm(h));if(q){const d=DSP.at(f,w);y0.push(dBm(d));worst=Math.max(worst,Math.hypot(h[0]-d[0],h[1]-d[1]))}}
+ plot($('mag'),q?[{x,y:y0,color:'--grid2',name:'ideal'},{x,y,name:`integer, ${bits}-bit`}]:[{x,y}],{xl:'Frequency (Hz)',yl:'Magnitude (dB)',y:[-100,10]});
+ let scale=0;out=null;$('df').disabled=true;const wait=$('sig').value!=='synth'&&!target;$('loading').hidden=!pending;['time','spec'].forEach(i=>$(i).hidden=wait);$('viewRow').hidden=$('df').hidden=wait;
+ if(!wait){const n0=Math.min(200000,Math.max(64,Math.round(fs*10))),raw=target?target.y:DSP.synth({kind:'ecg',fs,seconds:n0/fs,bpm:72,mains:.15,wander:.2,noise:.03}),peak=q?raw.reduce((m,v)=>Math.max(m,Math.abs(v)),0)||1:0,n2=q?num('adc'):0;if(q&&!(Number.isInteger(n2)&&n2>=4&&n2<=24))throw new Error('Sample size must be a whole number from 4 to 24 bits.');
+  // A signal of whole numbers is taken as counts. Any other signal is scaled to fill the sample size.
+  scale=q?(raw.every(Number.isInteger)?1:(2**(n2-1)-1)/peak):0;const ints=q?raw.map(v=>Math.round(v*scale)):null,flti=q?DSP.runInt(q,ints):null,flt=q?flti.map(v=>v/scale):DSP.run(g,raw,r),a=Math.max(0,num('v0')),len=num('vl');
   if(!(len>0))throw new Error('Show length must be more than 0.');const i0=Math.min(Math.max(0,raw.length-2),Math.floor(a*fs)),i1=Math.min(raw.length,Math.max(i0+2,Math.ceil((a+len)*fs)+1)),t=raw.slice(i0,i1).map((_,i)=>(i+i0)/fs);
-  out={x:raw,y:flt,fs};$('df').disabled=false;plot($('time'),[{x:t,y:raw.slice(i0,i1),color:'--grid2'},{x:t,y:flt.slice(i0,i1)}],{xl:'Time (s)',yl:(target?target.title+(target.unit?` (${target.unit})`:''):'Synthetic ECG + 50 Hz + wander (mV)')+': pale = input, red = filtered'});
+  out=q?{x:ints,y:flti,fs,q}:{x:raw,y:flt,fs};$('df').disabled=false;plot($('time'),[{x:t,y:raw.slice(i0,i1),color:'--grid2'},{x:t,y:flt.slice(i0,i1)}],{xl:'Time (s)',yl:(target?target.title+(target.unit?` (${target.unit})`:''):'Synthetic ECG + 50 Hz + wander (mV)')+': pale = input, red = filtered'});
   const m=65536,s0=Math.max(0,Math.min(i0,raw.length-m)),sa=DSP.spectrum(raw.slice(s0,s0+m),fs),sb=DSP.spectrum(flt.slice(s0,s0+m),fs),dB=v=>Math.max(-200,20*Math.log10(v+1e-12)),A=sa.a.map(dB),B=sb.a.map(dB),top=A.reduce((p,v)=>Math.max(p,v),-200);
   plot($('spec'),[{x:sa.f,y:A,color:'--grid2'},{x:sb.f,y:B}],{xl:'Frequency (Hz)',yl:'Amplitude spectrum (dB): pale = input, red = filtered',y:[top-100,top+10]})}
- $('info').textContent=(g.sos?`${g.sos.length} second-order section(s). Stable.`:`${g.fir.length} taps. Delay ${((g.fir.length-1)/2/fs*1000).toFixed(1)} ms at every frequency.`)+(target&&target.known&&Math.abs(target.known-fs)>1e-6*fs?` The target signal was recorded at ${+target.known.toPrecision(6)} Hz, but the filter uses ${fs} Hz.`:'')+' Names end in a code unique to this design, so you can combine several filters in one program. Each file has a self-test; the header comment shows how to confirm both outputs match.';
+ $('info').textContent=(g.sos?`${g.sos.length} second-order section(s). Stable.`:`${g.fir.length} taps. Delay ${((g.fir.length-1)/2/fs*1000).toFixed(1)} ms at every frequency.`)+(target&&target.known&&Math.abs(target.known-fs)>1e-6*fs?` The target signal was recorded at ${+target.known.toPrecision(6)} Hz, but the filter uses ${fs} Hz.`:'')+''+(q?` Integer coefficients: ${q.sos?q.sos.map(s=>`b × 2^${s.sb}, a × 2^${s.sa}`).filter((v,i,A)=>A.indexOf(v)===i).join('; '):`× 2^${q.s}`}. Largest change of the response by rounding: ${worst.toPrecision(2)}${worst>.02?'. Use 32-bit integers if this is too much':''}. Input within ±${DSP.safeInput(q)} cannot saturate.`+(scale===1?' The signal holds whole numbers and is used as counts.':scale?` For this preview, 1 unit of the signal is ${+scale.toPrecision(4)} counts.`:''):'')+' Names end in a code unique to this design, so you can combine several filters in one program. Each file has a self-test; the header comment shows how to confirm both outputs match.';
 },'err',()=>{gen=null;btn(false);$('c').textContent=$('py').textContent=$('info').textContent='';out=null;$('df').disabled=true;['mag','time','spec'].forEach(i=>{const c=$(i);c._args=null;c.width=c.width})});
-$('df').onclick=()=>{if(out)download((gen?gen.name:'signal')+'_filtered.csv','time_s,input,filtered\n'+out.x.map((v,i)=>(i/out.fs).toFixed(6)+','+v.toPrecision(7)+','+out.y[i].toPrecision(7)).join('\n')+'\n','text/csv')};
+$('df').onclick=()=>{if(out)download((gen?gen.name:'signal')+'_filtered.csv',(out.q?'time_s,input_counts,filtered_counts\n':'time_s,input,filtered\n')+out.x.map((v,i)=>(i/out.fs).toFixed(6)+','+(out.q?v+','+out.y[i]:v.toPrecision(7)+','+out.y[i].toPrecision(7))).join('\n')+'\n','text/csv')};
 $('dc').onclick=()=>download(gen.name+'.h',gen.c);$('dp').onclick=()=>download(gen.name+'.py',gen.py);
 $('cc').onclick=e=>copy(gen.c,e.target);$('cp').onclick=e=>copy(gen.py,e.target);
 </script></body></html>

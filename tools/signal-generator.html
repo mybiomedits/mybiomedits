@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Biosignal generator</title><link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css"></head><body>
+<title>Biosignal generator</title><link rel="icon" href="../assets/icon.svg?v=yzd"><link rel="stylesheet" href="../assets/style.css"></head><body>
 <main class="wrap"><h1>Biosignal generator</h1><p class="muted">Make synthetic signals for testing filters and firmware.</p>
 <div class="tool"><div class="controls"><label>Signal<select id="kind"><option value="ecg">ECG (mV)</option><option value="ppg">PPG (arbitrary units)</option><option value="emg">EMG bursts (mV)</option><option value="eeg">EEG rhythms (µV)</option><option value="resp">Respiration (arbitrary units)</option><option value="sine">Sine</option><option value="square">Square</option></select></label>
 <div class="two"><label>Sampling rate (Hz)<input id="fs" type="number" step="any" value="250" ></label><label>Duration (s)<input id="sec" type="number" step="any" value="10" ></label></div><label>Rate (per minute)<input id="bpm" type="number" step="any" value="72" ></label><label>Frequency (Hz)<input id="freq" type="number" step="any" value="5" ></label>

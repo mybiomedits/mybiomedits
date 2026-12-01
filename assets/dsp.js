@@ -284,6 +284,280 @@ def ${n}_selftest():
     return { name: n, c, py };
   }
 
+  /* ---------- integer filters ---------- */
+  // Samples and section outputs saturate at LIMIT, so that a 64-bit accumulator can never overflow.
+  const LIMIT = 2 ** 27 - 1, rnd = v => Math.sign(v) * Math.round(Math.abs(v)), sumAbs = a => a.reduce((s, v) => s + Math.abs(v), 0);
+  // Band filters: sections of the upper and the lower band edge take turns, so that the gain between sections stays small.
+  function alternate(sos) {
+    if (sos.length < 2 || sos.every(s => s[0] === s[2] && Math.abs(Math.abs(s[1]) - 2 * Math.abs(s[0])) < 1e-9 * Math.abs(s[0]) || s[2] === 0)) return sos;
+    const isReal = s => s[3] * s[3] >= 4 * s[4], angle = s => Math.acos(-s[3] / (2 * Math.sqrt(s[4]))), first = sos.filter(isReal), rest = sos.filter(s => !isReal(s)).sort((a, b) => angle(b) - angle(a));
+    if (rest.length % 2) first.push(...rest.splice(rest.length >> 1, 1));
+    const half = rest.length / 2, hi = rest.slice(0, half).sort((a, b) => a[4] - b[4]), lo = rest.slice(half).sort((a, b) => a[4] - b[4]);
+    return first.concat(...hi.map((h, i) => [h, lo[i]]));
+  }
+  // Coefficients as integers of the given size with power-of-two scales, as fine as the size and the accumulator allow.
+  // IIR sections: b scaled by 2^sb, a1 and a2 by 2^sa, sb >= sa. FIR: scaled by 2^s.
+  function quantize(f, bits) {
+    const top = 2 ** (bits - 1) - 1, fits = a => a.every(v => Math.abs(v) <= top);
+    if (f.fir) {
+      let s = 41, c; do { s--; c = f.fir.map(v => rnd(v * 2 ** s)); } while (s > 1 && !(fits(c) && sumAbs(c) * LIMIT + 2 ** s < 2 ** 62));
+      return { bits, fir: c, s };
+    }
+    return { bits, sos: alternate(f.sos).map(([b0, b1, b2, a1, a2]) => {
+      for (let sa = 30; sa > 0; sa--) {
+        const a = [a1, a2].map(v => rnd(v * 2 ** sa)); if (!fits(a)) continue;
+        // The gain at 0 Hz (high-pass: at fs/2) stays exact for the rounded a1 and a2, and zeros at 0 Hz and fs/2 stay exact.
+        const tiny = 1e-9 * sumAbs([b0, b1, b2]), z = Math.abs(b0 + b1 + b2) > tiny ? 1 : Math.abs(b0 - b1 + b2) > tiny ? -1 : 0;
+        const k = z ? (1 + z * a[0] / 2 ** sa + a[1] / 2 ** sa) / (1 + z * a1 + a2) : 1, b = [b0, b1, b2].map(v => v * k);
+        const twice = b0 === b2 && Math.abs(Math.abs(b1) - 2 * Math.abs(b0)) < tiny;
+        for (let sb = 40; sb >= sa; sb--) {
+          const n = b.map(v => rnd(v * 2 ** sb)); if (twice) n[1] = 2 * Math.sign(b[1]) * Math.sign(b[0]) * n[0];
+          if (fits(n) && (sumAbs(n) + sumAbs(a) * 2 ** (sb - sa)) * LIMIT + 2 ** sb < 2 ** 62) return { b: n, a, sb, sa };
+        }
+      }
+      throw new Error('These coefficients do not fit. Use 32-bit integers or floating point.');
+    }) };
+  }
+  // The same coefficients as real numbers, for the response and the stability check.
+  const real = q => q.fir ? { fir: q.fir.map(v => v / 2 ** q.s) } : { sos: q.sos.map(s => [...s.b.map(v => v / 2 ** s.sb), ...s.a.map(v => v / 2 ** s.sa)]) };
+  // Largest input magnitude for which no section can saturate (sum of the absolute impulse response).
+  function safeInput(q) {
+    const g = real(q); if (g.fir) return Math.floor(LIMIT / Math.max(1, sumAbs(g.fir)));
+    const st = g.sos.map(() => [0, 0]), l1 = g.sos.map(() => 0); let small = 0;
+    for (let i = 0; i < 300000 && small < 200; i++) {
+      let v = i ? 0 : 1, m = 0;
+      g.sos.forEach(([b0, b1, b2, a1, a2], k) => { const s = st[k], y = b0 * v + s[0]; s[0] = b1 * v - a1 * y + s[1]; s[1] = b2 * v - a2 * y; l1[k] += Math.abs(y); m = Math.max(m, Math.abs(y)); v = y; });
+      small = m < 1e-10 ? small + 1 : 0;
+    }
+    return Math.floor(LIMIT / Math.max(1, ...l1));
+  }
+  // Exactly what the generated integer code computes. Plain numbers are exact up to 2^53; larger sums use BigInt.
+  function runInt(q, x) { return runNum(q, x) || runBig(q, x); }
+  const clamp = v => v > LIMIT ? LIMIT : v < -LIMIT ? -LIMIT : v;
+  function runNum(q, x) {
+    if (q.fir) {
+      const c = q.fir, N = c.length, p = 2 ** q.s, lim = (2 ** 53 - p) / sumAbs(c), buf = new Array(N).fill(0), out = new Array(x.length); let pos = 0;
+      for (let n = 0; n < x.length; n++) {
+        const v = clamp(Math.trunc(x[n])); if (Math.abs(v) > lim) return null; buf[pos] = v;
+        let acc = p / 2, j = pos; for (let i = 0; i < N; i++) { acc += c[i] * buf[j]; j = j === 0 ? N - 1 : j - 1; }
+        pos = pos + 1 === N ? 0 : pos + 1; out[n] = clamp(Math.floor(acc / p));
+      }
+      return out;
+    }
+    const S = q.sos.map(s => ({ ...s, p: 2 ** s.sb, k: 2 ** (s.sb - s.sa), lim: (2 ** 53 - 2 ** s.sb) / (sumAbs(s.b) + sumAbs(s.a) * 2 ** (s.sb - s.sa)), x1: 0, x2: 0, y1: 0, y2: 0, e: 2 ** (s.sb - 1) })), out = new Array(x.length);
+    for (let n = 0; n < x.length; n++) {
+      let v = clamp(Math.trunc(x[n]));
+      for (const s of S) {
+        if (Math.abs(v) > s.lim) return null;
+        const acc = s.b[0] * v + s.b[1] * s.x1 + s.b[2] * s.x2 - (s.a[0] * s.y1 + s.a[1] * s.y2) * s.k + s.e; let y = Math.floor(acc / s.p); s.e = acc - y * s.p;
+        if (Math.abs(y) > LIMIT) { y = clamp(y); s.e = s.p / 2; } if (Math.abs(y) > s.lim) return null;
+        s.x2 = s.x1; s.x1 = v; s.y2 = s.y1; s.y1 = y; v = y;
+      }
+      out[n] = v;
+    }
+    return out;
+  }
+  function runBig(q, x) {
+    const B = BigInt, M = B(LIMIT), sat = v => v > M ? M : v < -M ? -M : v;
+    if (q.fir) { const c = q.fir.map(B), s = B(q.s), xs = x.map(v => sat(B(Math.trunc(v)))); return xs.map((_, n) => { let acc = 1n << s - 1n; for (let i = 0; i < c.length && i <= n; i++) acc += c[i] * xs[n - i]; return Number(sat(acc >> s)); }); }
+    const S = q.sos.map(s => ({ b: s.b.map(B), a: s.a.map(B), sb: B(s.sb), k: B(s.sb - s.sa), x1: 0n, x2: 0n, y1: 0n, y2: 0n, e: 1n << B(s.sb) - 1n }));
+    return x.map(u => { let v = sat(B(Math.trunc(u)));
+      for (const s of S) { const acc = s.b[0] * v + s.b[1] * s.x1 + s.b[2] * s.x2 - ((s.a[0] * s.y1 + s.a[1] * s.y2) << s.k) + s.e; let y = acc >> s.sb; s.e = acc - (y << s.sb); if (y > M || y < -M) { y = sat(y); s.e = 1n << s.sb - 1n; } s.x2 = s.x1; s.x1 = v; s.y2 = s.y1; s.y1 = y; v = y; }
+      return Number(v); });
+  }
+  // C and Python for a quantized filter. Same interface as the floating-point code, but with integer samples.
+  function generateInt(q, opt) {
+    const iir = !!q.sos, K = iir ? q.sos.length : q.fir.length, T = `int${q.bits}_t`, about = opt.about, base = ident(opt.name).replace(/^_+/, '').replace(/^(?=[0-9])/, 'f') || 'my_filter';
+    const n = base + '_' + hash([base, T, about, iir ? 'iir' : 'fir', ...(iir ? q.sos.map(s => [...s.b, ...s.a, s.sb, s.sa]) : [q.fir, [q.s]]).flat()].join()), U = n.toUpperCase();
+    const wrap = a => { const o = []; for (let i = 0; i < a.length; i += 8) o.push('    ' + a.slice(i, i + 8).join(', ')); return o.join(',\n'); };
+    const c = `/* ${n}.h
+ * ${about}
+ * Arithmetic: integer. ${q.bits}-bit coefficients, 32-bit samples, 64-bit accumulator. No floating point.
+ * Pair this with ${n}.py, which computes exactly the same integers.
+ *
+ * Use:
+ *   ${n}_t f;
+ *   ${n}_init(&f);
+ *   y = ${n}_update(&f, x);      once per sample, x and y are integers such as ADC counts
+ *
+ * Input within +/-${safeInput(q)} cannot saturate. Larger values are limited to +/-${LIMIT}.
+ * The output is rounded to whole counts. For finer output, multiply the input, for example by 16.
+ * The names are unique to this design, so several filters can share one program.
+ * To filter several channels, give each channel its own ${n}_t.
+ *
+ * Self-test:
+ *   gcc -x c -D${U}_TEST ${n}.h -o t && ./t > c.txt
+ *   python3 -c "import ${n} as m; m.${n}_selftest()" > py.txt
+ *   diff c.txt py.txt             no output means identical
+ */
+#ifndef ${U}_H
+#define ${U}_H
+
+#include <stdint.h>
+
+#define ${U}_N ${K}
+#define ${U}_LIMIT ${LIMIT}
+
+${iir ? `/* Each row is one second-order section: b0, b1, b2 (times 2^sb), a1, a2 (times 2^sa), a0 = 1 */
+static const ${T} ${n}_c[${U}_N][5] = {
+${q.sos.map(s => '    {' + [...s.b, ...s.a].join(', ') + '}').join(',\n')}
+};
+/* Scales of each section: sb, sa */
+static const uint8_t ${n}_s[${U}_N][2] = {${q.sos.map(s => `{${s.sb}, ${s.sa}}`).join(', ')}};
+
+typedef struct { int32_t x1[${U}_N], x2[${U}_N], y1[${U}_N], y2[${U}_N]; int64_t e[${U}_N]; } ${n}_t;` : `/* Coefficients times 2^${q.s} */
+#define ${U}_SHIFT ${q.s}
+static const ${T} ${n}_c[${U}_N] = {
+${wrap(q.fir)}
+};
+
+typedef struct { int32_t buf[${U}_N]; int pos; } ${n}_t;`}
+
+static inline int32_t ${n}_sat(int64_t v) {
+    return v > ${U}_LIMIT ? ${U}_LIMIT : v < -${U}_LIMIT ? -${U}_LIMIT : (int32_t)v;
+}
+
+static inline void ${n}_init(${n}_t *f) {
+    int i;
+${iir ? `    for (i = 0; i < ${U}_N; i++) {
+        f->x1[i] = f->x2[i] = f->y1[i] = f->y2[i] = 0;
+        f->e[i] = (int64_t)1 << (${n}_s[i][0] - 1);
+    }
+}
+
+/* Direct form I. e keeps the rounding remainder for the next sample. */
+static inline int32_t ${n}_update(${n}_t *f, int32_t x) {
+    int i;
+    x = ${n}_sat(x);
+    for (i = 0; i < ${U}_N; i++) {
+        const ${T} *c = ${n}_c[i];
+        int sb = ${n}_s[i][0], sa = ${n}_s[i][1];
+        int64_t acc, y;
+        acc = (int64_t)c[0] * x + (int64_t)c[1] * f->x1[i] + (int64_t)c[2] * f->x2[i];
+        acc -= ((int64_t)c[3] * f->y1[i] + (int64_t)c[4] * f->y2[i]) * ((int64_t)1 << (sb - sa));
+        acc += f->e[i];
+        y = acc >> sb;
+        f->e[i] = acc - y * ((int64_t)1 << sb);
+        if (y > ${U}_LIMIT || y < -${U}_LIMIT) {
+            y = ${n}_sat(y);
+            f->e[i] = (int64_t)1 << (sb - 1);
+        }
+        f->x2[i] = f->x1[i];
+        f->x1[i] = x;
+        f->y2[i] = f->y1[i];
+        f->y1[i] = x = (int32_t)y;
+    }
+    return x;
+}` : `    for (i = 0; i < ${U}_N; i++) f->buf[i] = 0;
+    f->pos = 0;
+}
+
+static inline int32_t ${n}_update(${n}_t *f, int32_t x) {
+    int64_t acc = (int64_t)1 << (${U}_SHIFT - 1);
+    int i, j = f->pos;
+    f->buf[j] = ${n}_sat(x);
+    for (i = 0; i < ${U}_N; i++) {
+        acc += (int64_t)${n}_c[i] * f->buf[j];
+        j = (j == 0) ? ${U}_N - 1 : j - 1;
+    }
+    f->pos = (f->pos + 1 == ${U}_N) ? 0 : f->pos + 1;
+    return ${n}_sat(acc >> ${U}_SHIFT);
+}`}
+
+#endif
+
+#ifdef ${U}_TEST
+#include <stdio.h>
+int main(void) {
+    ${n}_t f;
+    long seed = 1;
+    int i;
+    ${n}_init(&f);
+    for (i = 0; i < 1000; i++) {
+        seed = (seed * 75 + 74) % 65537;
+        printf("%ld\\n", (long)${n}_update(&f, (int32_t)(seed - 32768)));
+    }
+    return 0;
+}
+#endif
+`;
+    const py = `"""${n}.py
+${about}
+Arithmetic: integer. ${q.bits}-bit coefficients. Pair this with ${n}.h, which computes exactly the same integers.
+Standard library only.
+
+Use:
+    state = ${n}_init()
+    y = ${n}_update(state, x)         # once per sample, x and y are integers such as ADC counts
+    ys = ${n}_process(state, xs)      # or a whole list
+
+Input within +/-${safeInput(q)} cannot saturate. Larger values are limited to +/-${LIMIT}.
+The output is rounded to whole counts. For finer output, multiply the input, for example by 16.
+The names are unique to this design, so several filters can share one program.
+To filter several channels, give each channel its own state.
+"""
+${n}_LIMIT = ${LIMIT}
+${iir ? `# Each row is one second-order section: b0, b1, b2 (times 2^sb), a1, a2 (times 2^sa), sb, sa
+${n}_COEF = [
+${q.sos.map(s => '    (' + [...s.b, ...s.a, s.sb, s.sa].join(', ') + '),').join('\n')}
+]` : `# Coefficients times 2^${q.s}
+${n}_SHIFT = ${q.s}
+${n}_COEF = [
+${wrap(q.fir)}
+]`}
+
+
+def ${n}_sat(v):
+    return max(-${n}_LIMIT, min(${n}_LIMIT, v))
+
+
+def ${n}_init():
+    """Return a new state, at rest."""
+${iir ? `    return {"x1": [0] * ${K}, "x2": [0] * ${K}, "y1": [0] * ${K}, "y2": [0] * ${K},
+            "e": [1 << (c[5] - 1) for c in ${n}_COEF]}` : `    return {"buf": [0] * ${K}, "pos": 0}`}
+
+
+def ${n}_update(state, x):
+${iir ? `    """Filter one sample. Direct form I; e keeps the rounding remainder for the next sample."""
+    x1, x2, y1, y2, e = state["x1"], state["x2"], state["y1"], state["y2"], state["e"]
+    x = ${n}_sat(int(x))
+    for i, (b0, b1, b2, a1, a2, sb, sa) in enumerate(${n}_COEF):
+        acc = b0 * x + b1 * x1[i] + b2 * x2[i]
+        acc -= (a1 * y1[i] + a2 * y2[i]) << (sb - sa)
+        acc += e[i]
+        y = acc >> sb
+        e[i] = acc - (y << sb)
+        if not -${n}_LIMIT <= y <= ${n}_LIMIT:
+            y = ${n}_sat(y)
+            e[i] = 1 << (sb - 1)
+        x2[i], x1[i] = x1[i], x
+        y2[i], y1[i] = y1[i], y
+        x = y
+    return x` : `    """Filter one sample."""
+    buf, j = state["buf"], state["pos"]
+    buf[j] = ${n}_sat(int(x))
+    acc = 1 << (${n}_SHIFT - 1)
+    for c in ${n}_COEF:
+        acc += c * buf[j]
+        j = ${K - 1} if j == 0 else j - 1
+    state["pos"] = 0 if state["pos"] + 1 == ${K} else state["pos"] + 1
+    return ${n}_sat(acc >> ${n}_SHIFT)`}
+
+
+def ${n}_process(state, samples):
+    return [${n}_update(state, v) for v in samples]
+
+
+def ${n}_selftest():
+    state = ${n}_init()
+    seed = 1
+    for _ in range(1000):
+        seed = (seed * 75 + 74) % 65537
+        print("%d" % ${n}_update(state, seed - 32768))
+`;
+    return { name: n, c, py };
+  }
+
   /* ---------- spectrum ---------- */
   function fft(re, im) {
     const n = re.length;
@@ -346,5 +620,5 @@ def ${n}_selftest():
     }
     return x;
   }
-  return { butter, notch, ema, fir, movingAverage, at, stable, run, generate, ident, spectrum, trigger, synth };
+  return { butter, notch, ema, fir, movingAverage, at, stable, run, generate, quantize, real, safeInput, runInt, generateInt, ident, spectrum, trigger, synth };
 });
