@@ -1257,7 +1257,7 @@ document.addEventListener("click", e => {
   if (b) show(b.dataset.tab);
   if (c) send(c.dataset.send);
 });
-const WIRES = [["VCC", "3V3", "Listrik 3,3 V untuk sensor (kuning)", "#e3b505"], ["GND", "GND", "Ground, acuan 0 V bersama (oranye)", "#e8761e"], ["SDA", "GPIO6", "Data I2C (merah)", "#d3262c"], ["SCL", "GPIO7", "Clock (ketukan waktu) I2C (cokelat)", "#7a4a3f"], ["USB", "port USB PC", "Listrik untuk board dan data ke halaman", "#4c5560"]];
+const WIRES = [["VCC", "3V3", "Listrik 3,3 V untuk sensor (kuning)", "#e3b505"], ["GND", "GND", "Ground, acuan 0 V bersama (oranye)", "#e8761e"], ["SDA", "GPIO6", "Data I2C (merah)", "#d3262c"], ["SCL", "GPIO7", "Clock I2C (cokelat)", "#7a4a3f"], ["USB", "port USB PC", "Listrik untuk board dan data ke halaman", "#4c5560"]];
 const lightWire = n => document.querySelectorAll("#kabelGambar [data-wire]").forEach(g => g.setAttribute("opacity", !n || g.dataset.wire === n ? "1" : ".12"));
 if (window.CIRCUIT) $("kabelGambar").innerHTML = window.CIRCUIT;      // already in the page when it is published
 for (const [n, to, what, color] of WIRES) {
