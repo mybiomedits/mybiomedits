@@ -1,29 +1,99 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Serial plotter and logger</title><link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css"></head><body>
+<title>Serial plotter and logger</title><link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css">
+<style>.controls fieldset{display:grid;gap:10px;margin:0}.controls .bar{margin:0}#chans{display:grid;gap:6px}.chan{grid-template-columns:12px minmax(0,1fr) 104px;align-items:center;gap:8px;font-weight:400}.chan i{height:4px}.chan span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tset,#sset{display:grid;gap:10px}small{line-height:1.4}@media(min-width:821px){.controls{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}</style></head><body>
 <main class="wrap"><h1>Serial plotter and logger</h1><p class="muted">Connect an Arduino or ESP32 by USB. Send one line per sample, for example “512” or “ecg:512,ppg:300”.</p>
 <div class="tool"><div class="controls"><label>Baud rate<select id="baud"><option value="115200">115200</option><option value="9600">9600</option><option value="19200">19200</option><option value="38400">38400</option><option value="57600">57600</option><option value="230400">230400</option><option value="460800">460800</option><option value="921600">921600</option></select></label>
-<div class="bar"><button class="main" id="con">Connect</button><button id="demo">Run demo</button></div><label>Window (samples)<input id="win" type="number" step="any" value="1000" min="50" max="20000"></label>
+<div class="bar"><button class="main" id="con">Connect</button><button id="demo">Run demo</button></div><p class="err" id="err" role="alert"></p>
+<label>Window (samples)<input id="win" type="number" step="any" value="1000" min="50" max="20000"></label>
 <label class="row"><input id="pause" type="checkbox">Pause display (logging continues)</label><div class="bar"><button id="csv">Save CSV</button><button id="clr">Clear</button></div>
-<div class="two"><label>Send a line<input id="tx" value="" spellcheck="false"></label><label>&nbsp;<button id="send" disabled>Send</button></label></div><p class="err" id="err" role="alert"></p></div>
-<div><canvas class="plot" id="p" style="height:360px"></canvas><p id="info" class="muted">Not connected.</p><p class="muted">Logs up to 500,000 rows, then stops adding. Timestamps are arrival times on this computer, so the sampling interval looks uneven.</p><pre id="raw" style="max-height:160px">Incoming lines appear here.</pre></div></div>
+<fieldset><legend>Plot areas</legend><label>Number of areas<select id="areas"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><div id="chans"></div><small id="chNote">Channels are listed here when data arrives.</small></fieldset>
+<fieldset><legend>Trigger</legend><label>Plot area<select id="ta"></select></label>
+<div id="tset" hidden><label id="tcRow">Channel<select id="tc"></select></label><label>Threshold<input id="lv" type="number" step="any"></label><button id="mid" type="button">Set to middle of signal</button>
+<div class="two"><label>Edge<select id="edge"><option value="rising">Rising</option><option value="falling">Falling</option><option value="either">Either</option></select></label><label>Mode<select id="mode"><option value="normal">Normal</option><option value="single">Single</option><option value="auto">Auto</option></select></label></div>
+<div class="two"><label>Position (%)<input id="pos" type="number" min="0" max="100" value="20"></label><label>Hysteresis<input id="hy" type="number" step="any" min="0" value="0"></label></div>
+<small id="modeNote"></small><small>You can also drag the dashed threshold line in the plot.</small><button id="arm" type="button">Arm again</button></div></fieldset>
+<fieldset><legend>FFT spectrum</legend><label>Show<select id="sp"></select></label>
+<div id="sset" hidden><div class="two"><label>Scale<select id="sc"><option value="lin">Linear</option><option value="db">dB</option></select></label><label>Up to (Hz)<input id="fm" type="number" step="any" min="0" placeholder="half rate"></label></div><label>Sample rate (Hz)<input id="fs" type="number" step="any" min="0" placeholder="measured"></label></div></fieldset>
+<div class="two"><label>Send a line<input id="tx" value="" spellcheck="false"></label><label>&nbsp;<button id="send" disabled>Send</button></label></div></div>
+<div><p id="ts" class="muted" hidden></p><div id="plots"></div><div id="specs"></div><p id="info" class="muted">Not connected.</p><p class="muted">Plots the first 4 channels; the CSV has all of them. Logs up to 500,000 rows, then stops adding. Timestamps are arrival times on this computer, so the sampling interval looks uneven.</p><pre id="raw" style="max-height:160px">Incoming lines appear here.</pre></div></div>
 </main>
 <script src="../content.js"></script><script src="../assets/dsp.js"></script><script src="../assets/site.js"></script>
 <script>
 'use strict';
-const {$,el,download,copy,num,live,plot,parseCSV}=Lab;
+const {$,el,download,plot}=Lab;
 const COL=['--accent','--s2','--trace','--muted'],MAX=500000;let names=[],rows=[],raw=[],dirty=true,port=null,reader=null,timer=null,t0=0,full=false,busy=false;
 const ok='serial' in navigator;if(!ok){$('con').disabled=true;$('err').textContent='This browser has no Web Serial. Use Chrome or Edge on a desktop computer. The demo still works.'}
 function feed(line){line=line.trim();if(!line)return;raw.push(line);if(raw.length>50)raw.shift();dirty=true;const v=[];line.split(/[,;\t ]+/).filter(Boolean).forEach((p,i)=>{const k=p.lastIndexOf(':'),n=Number(p.slice(k+1));if(p.slice(k+1)!==''&&isFinite(n)){v.push(n);const label=k>0?p.slice(0,k):'ch'+(i+1);if(names[v.length-1]===undefined||k>0)names[v.length-1]=label}});
- if(!v.length)return;if(rows.length>=MAX){full=true;return}if(!rows.length)t0=performance.now();rows.push([(performance.now()-t0)/1000,v])}
-function draw(){if(dirty&&!$('pause').checked){dirty=false;const w=Math.min(20000,Math.max(50,+$('win').value||1000)),st=Math.max(0,rows.length-w),part=rows.slice(st);
- plot($('p'),names.slice(0,4).map((n,c)=>({x:part.map((_,i)=>st+i),y:part.map(r=>r[1][c]??NaN),color:COL[c]})),{x:[st,st+w-1],xl:'Sample',yl:names.slice(0,4).map((n,i)=>n+' ('+['red','blue','text color','gray'][i]+')').join('   ')});
- const n=Math.min(500,rows.length-1),q=n>10?n/(rows[rows.length-1][0]-rows[rows.length-1-n][0]):0;$('info').textContent=(port?'Connected. ':timer?'Demo running. ':'Not connected. ')+`${rows.length} rows`+(q&&isFinite(q)?`, about ${q.toFixed(0)} rows/s`:'')+(full?'. Log is full: save and clear.':'');$('raw').textContent=raw.join('\n')}requestAnimationFrame(draw)}
-draw();$('pause').onchange=$('win').oninput=()=>dirty=true;
+ if(!v.length)return;if(rows.length>=MAX){full=true;return}if(!rows.length)t0=performance.now();rows.push([(performance.now()-t0)/1000,v]);trig.push(rows.length-1,trigCh<0?NaN:v[trigCh]??NaN)}
+
+// Plot areas. area[c] is the plot area of channel c; -1 hides it.
+const trig=DSP.trigger(),opt=(v,t)=>el('option',{value:v,textContent:t}),canvas=h=>el('canvas',{className:'plot',style:`height:${h}px`});
+let area=[],nArea=1,trigArea=-1,trigCh=-1,levels=[],hover={},drag=false,frozen=null,uiKey='',view=[0,0],spec=[],specKey='',specAt=0;
+const shown=()=>names.slice(0,4),chans=a=>shown().map((_,c)=>c).filter(c=>area[c]===a);
+function fill(id,list){const v=$(id).value;$(id).replaceChildren(...list.map(([a,t])=>opt(a,t)));if(list.some(([a])=>String(a)===v))$(id).value=v}
+function sync(){const key=nArea+'|'+shown().join('|');if(key===uiKey)return;uiKey=key;
+ const L=Array.from({length:nArea},(_,a)=>[a,'Area '+(a+1)]);shown().forEach((_,c)=>{if(area[c]===undefined||area[c]>=nArea)area[c]=c%nArea});
+ $('chNote').hidden=names.length>0;$('chans').replaceChildren(...shown().map((t,c)=>{const s=el('select',{},...L.map(([a,x])=>opt(a,x)),opt(-1,'Hidden'));s.value=area[c];s.oninput=()=>{area[c]=+s.value;readTrigger()};return el('label',{className:'chan'},el('i',{style:`background:var(${COL[c]})`}),el('span',{textContent:t}),s)}));
+ fill('ta',[[-1,'Off'],...L]);fill('sp',[['off','Off'],['all','All areas'],...L]);
+ if($('plots').children.length!==nArea){const h=[0,360,240,200,180][nArea];$('plots').replaceChildren(...L.map(([a])=>{const c=canvas(h);c.setAttribute('role','img');c.setAttribute('aria-label','Plot area '+(a+1));pointer(c,a);return c}))}
+ readTrigger()}
+
+// Trigger. A new area, channel or mode arms it again; other changes keep a stopped waveform on the screen.
+const W=()=>Math.round(Math.min(20000,Math.max(50,+$('win').value||1000))),pre=()=>Math.round((W()-1)*Math.min(100,Math.max(0,+$('pos').value||0))/100);
+const arm=()=>{trig.shown=trig.at=-1;trig.arm(rows.length);dirty=true};
+function middle(){let lo=Infinity,hi=-Infinity;for(let i=view[0];i<view[1];i++){const v=rows[i]?.[1][trigCh];if(isFinite(v??NaN)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}return lo<=hi?+((lo+hi)/2).toPrecision(4):undefined}
+function setLevel(v){if(v===undefined)return;levels[trigArea]=v;$('lv').value=v;readTrigger()}
+function readTrigger(){const a=+$('ta').value,L=a<0?[]:chans(a),was=[trigArea,trigCh,trig.single,trig.phase==='off'].join(),old=[trig.level,trig.edge,trig.hyst].join();
+ fill('tc',L.map(c=>[c,names[c]]));trigCh=L.length?+$('tc').value:-1;$('tcRow').hidden=L.length<2;$('tset').hidden=a<0;
+ if(a!==trigArea){trigArea=a;if(a>=0){levels[a]??=middle();$('lv').value=levels[a]??''}}
+ const v=$('lv').value;if(a>=0&&v!=='')levels[a]=+v;trig.level=levels[a]??NaN;
+ trig.edge=$('edge').value;trig.hyst=Math.max(0,+$('hy').value||0);trig.post=W()-1-pre();trig.single=$('mode').value==='single';
+ $('modeNote').textContent={normal:'The waveform stands still and is redrawn at each trigger.',single:'The waveform stops at the first trigger.',auto:'As Normal, but the waveform keeps moving when nothing triggers.'}[$('mode').value];
+ if(a<0||trigCh<0||!isFinite(trig.level))trig.phase='off';else if(was!==[trigArea,trigCh,trig.single,false].join())arm();else if(trig.phase==='armed'&&old!==[trig.level,trig.edge,trig.hyst].join())trig.arm(rows.length);
+ dirty=true}
+// The row that the x axis is tied to: a trigger row, or the newest row when at is -1.
+function anchor(){const n=rows.length;if(trig.phase==='off')return{n,at:-1};
+ if($('mode').value==='auto'&&trig.phase==='armed'&&n-trig.since>W())trig.shown=-1;
+ return{n,at:trig.shown>=0?trig.shown:trig.phase==='fired'?trig.at:-1}}
+function state(){if(trigCh<0)return'this area has no channel.';if(!isFinite(trig.level))return'enter a threshold.';
+ if(trig.phase==='fired')return`triggered at sample ${trig.at}, collecting ${Math.min(99,Math.floor((rows.length-trig.at)/(trig.post+1)*100))}%.`;
+ if(trig.phase==='stopped')return`stopped at sample ${trig.shown}.`;
+ return trig.shown>=0?`triggered at sample ${trig.shown}, waiting for the next one.`:'waiting'+($('mode').value==='auto'&&rows.length-trig.since>W()?', running freely.':'.')}
+function pointer(c,a){const near=e=>a===trigArea&&c._map&&isFinite(trig.level)&&Math.abs(e.offsetY-c._map.Y(trig.level))<10;
+ c.onpointerdown=e=>{if(near(e)){drag=true;c.setPointerCapture(e.pointerId);e.preventDefault()}};
+ c.onpointermove=e=>{if(!c._map)return;hover={t:Math.round(c._map.x(e.offsetX))};if(drag)setLevel(+c._map.y(e.offsetY).toPrecision(4));c.style.cursor=drag||near(e)?'ns-resize':'';dirty=true};
+ c.onpointerup=c.onpointercancel=()=>drag=false;c.onpointerleave=()=>{hover={};dirty=true}}
+
+// Spectrum of the visible rows, at most five times per second.
+function rate(end){const b=end-1,a=Math.max(0,b-Math.max(2000,W()));return b-a>10?(b-a)/(rows[b][0]-rows[a][0]):NaN}
+const areasOf=()=>{const v=$('sp').value;return v==='off'?[]:v==='all'?Array.from({length:nArea},(_,a)=>a):[+v]};
+function values(part,c){let p=part.find(r=>isFinite(r[1][c]??NaN))?.[1][c];return p===undefined?null:part.map(r=>p=isFinite(r[1][c]??NaN)?r[1][c]:p)} // missing values hold the previous one
+function spectra(part,i0,i1){const A=areasOf();$('sset').hidden=!A.length;
+ if($('specs').children.length!==A.length)$('specs').replaceChildren(...A.map(()=>{const c=canvas(A.length>2?190:230);c.onpointermove=e=>{if(c._map){hover={f:c._map.x(e.offsetX)};dirty=true}};c.onpointerleave=()=>{hover={};dirty=true};return c}));
+ if(!A.length){specKey='';return}
+ const own=+$('fs').value>0,fs=own?+$('fs').value:+rate(i1).toPrecision(4),key=[i0,i1,fs,A,area.join()].join('|');
+ if(key!==specKey&&performance.now()-specAt<200)dirty=true;
+ else if(key!==specKey){specKey=key;specAt=performance.now();spec=[];if(fs>0&&isFinite(fs)&&part.length>=16)for(const a of A)for(const c of chans(a)){const y=values(part,c);if(y)spec[c]=DSP.spectrum(y,fs)}spec.fs=fs}
+ const f=spec.fs>0&&isFinite(spec.fs)?spec.fs:0,top=f?Math.min(f/2,+$('fm').value>0?+$('fm').value:f/2):1,db=$('sc').value==='db';
+ A.forEach((a,k)=>{let hi=-Infinity;const S=chans(a).filter(c=>spec[c]).map(c=>{const {f:x,a:y}=spec[c];let m=1;for(let i=2;i<x.length&&x[i]<=top;i++)if(y[i]>y[m])m=i;const d=db?y.map(v=>20*Math.log10(Math.max(v,1e-15))):y;hi=Math.max(hi,d[m]);return{x,y:d,color:COL[c],name:`${names[c]} (peak ${+x[m].toPrecision(3)} Hz)`}});
+  plot($('specs').children[k],S,{x:[0,top],...(db&&isFinite(hi)?{y:[hi-90,hi+6]}:{}),xl:k<A.length-1?'':!f?'Frequency (Hz)':`Frequency (Hz), sample rate ${f} Hz`+(own?'':' measured'),yl:(nArea>1?`Area ${a+1} s`:'S')+'pectrum'+(db?' (dB)':''),cursor:hover.f})})}
+
+function draw(){requestAnimationFrame(draw);if(!dirty)return;dirty=false;sync();
+ if(trigCh>=0&&levels[trigArea]===undefined&&view[1]-view[0]>=100&&document.activeElement!==$('lv'))setLevel(middle()); // the trigger was chosen before data arrived
+ const A=frozen||anchor(),w=W(),st=A.at>=0?A.at-pre():Math.max(0,A.n-w),i0=Math.max(0,st),i1=Math.max(i0,Math.min(A.n,st+w)),part=rows.slice(i0,i1),x=part.map((_,i)=>i0+i);view=[i0,i1];
+ for(let a=0;a<nArea;a++)plot($('plots').children[a],chans(a).map(c=>({x,y:part.map(r=>r[1][c]??NaN),color:COL[c],name:names[c]})),{x:[st,st+w-1],xl:a===nArea-1?'Sample':'',yl:nArea>1?'Area '+(a+1):'',hline:a===trigArea?trig.level:null,vline:A.at>=0?A.at:null,cursor:hover.t});
+ spectra(part,i0,i1);$('ts').hidden=trigArea<0;$('ts').textContent=trigArea<0?'':`Trigger on area ${trigArea+1}: `+state();$('arm').disabled=trig.phase!=='stopped';
+ const n=Math.min(500,rows.length-1),q=n>10?n/(rows[rows.length-1][0]-rows[rows.length-1-n][0]):0;$('info').textContent=(port?'Connected. ':timer?'Demo running. ':'Not connected. ')+`${rows.length} rows`+(q&&isFinite(q)?`, about ${q.toFixed(0)} rows/s`:'')+(full?'. Log is full: save and clear.':'');$('raw').textContent=raw.join('\n')}
+for(const id of ['win','pos','ta','tc','lv','edge','mode','hy'])$(id).oninput=readTrigger;
+for(const id of ['sp','sc','fm','fs'])$(id).oninput=()=>dirty=true;
+$('areas').oninput=()=>{nArea=+$('areas').value;area=[];dirty=true};$('mid').onclick=()=>setLevel(middle());$('arm').onclick=arm;
+$('pause').onchange=()=>{frozen=$('pause').checked?anchor():null;dirty=true};
+sync();draw();
 function stopDemo(){clearInterval(timer);timer=null;$('demo').textContent='Run demo';dirty=true}
-function clear(){rows=[];names=[];raw=[];full=false;dirty=true}
+function clear(){rows=[];names=[];raw=[];full=false;dirty=true;trig.shown=trig.at=-1;if(trig.phase!=='off')trig.arm(0);if(frozen)frozen={n:0,at:-1}}
 $('clr').onclick=clear;
-$('demo').onclick=()=>{if(timer)return stopDemo();if(port)return;clear();const e=DSP.synth({kind:'ecg',fs:250,seconds:20,bpm:72,noise:.02}),p=DSP.synth({kind:'ppg',fs:250,seconds:20,bpm:72});let i=0;timer=setInterval(()=>{for(let k=0;k<5;k++,i++)feed(`ecg:${e[i%5000].toFixed(3)},ppg:${p[i%5000].toFixed(3)}`)},20);$('demo').textContent='Stop demo';dirty=true};
+$('demo').onclick=()=>{if(timer)return stopDemo();if(port)return;clear();const e=DSP.synth({kind:'ecg',fs:250,seconds:20,bpm:72,noise:.02}),p=DSP.synth({kind:'ppg',fs:250,seconds:20,bpm:72}),s=performance.now();let i=0;timer=setInterval(()=>{const due=Math.floor((performance.now()-s)/4);for(i=Math.max(i,due-5000);i<due;i++)feed(`ecg:${e[i%5000].toFixed(3)},ppg:${p[i%5000].toFixed(3)}`)},20);$('demo').textContent='Stop demo';dirty=true};
 $('con').onclick=async()=>{if(busy)return;if(port){try{await reader?.cancel()}catch(e){}return}
  $('err').textContent='';busy=true;let p;try{p=await navigator.serial.requestPort();await p.open({baudRate:+$('baud').value})}catch(e){if(e.name!=='NotFoundError')$('err').textContent='Could not open the port. Close the Arduino Serial Monitor and try again. ('+e.message+')';busy=false;return}
  stopDemo();clear();port=p;busy=false;$('con').textContent='Disconnect';$('send').disabled=false;$('demo').disabled=$('baud').disabled=true;const dec=new TextDecoder();let buf='',first=true,done=false;

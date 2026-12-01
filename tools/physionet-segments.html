@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PhysioNet segments</title><link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/style.css">
-<style>#sigs{display:grid;gap:4px;max-height:190px;overflow:auto;padding:8px 10px;font-size:.88rem}pre{max-height:300px}#list{max-height:260px;overflow:auto}</style></head><body>
+<style>#sigs{display:grid;gap:4px;max-height:190px;overflow:auto;padding:8px 10px;font-size:.88rem}pre{max-height:300px}#list{max-height:260px;overflow:auto}#view{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}#view label{flex:0 1 200px}</style></head><body>
 <main class="wrap"><h1>PhysioNet segments</h1><p class="muted">Choose a database, a label and a length, then download real recordings as CSV or a C array. Samples are read from PhysioNet when you press Get segments.</p>
 <div class="tool"><div class="controls">
 <label>Database<select id="db"></select></label><p class="muted" id="about" style="font-size:.88rem;margin:0"></p>
@@ -13,7 +13,7 @@
 <fieldset><legend>Signals</legend><div id="sigs"></div></fieldset>
 <label>C array type<select id="ct"><option value="f">float</option><option value="u10">uint16_t, 10-bit ADC scaling</option><option value="u12">uint16_t, 12-bit ADC scaling</option></select></label>
 <button class="main" id="get" type="button">Get segments</button><p class="err" id="err" role="alert"></p></div>
-<div><p id="status" role="status" class="muted">No segment loaded yet.</p><label id="showRow" hidden style="max-width:420px;margin-bottom:12px">Show<select id="show"></select></label><div id="plots"></div>
+<div><p id="status" role="status" class="muted">No segment loaded yet.</p><label id="showRow" hidden style="max-width:420px;margin-bottom:12px">Show<select id="show"></select></label><div id="view" hidden><label>Spectrum scale<select id="sc"><option value="lin">Linear</option><option value="db">dB</option></select></label><label>Spectrum up to (Hz)<input id="fm" type="number" step="any" min="0" placeholder="half the sampling rate"></label></div><div id="plots"></div>
 <div id="result" hidden><h3>Segments</h3><div class="scroll" id="list"><table><thead><tr><th>#</th><th>Record</th><th>Start</th><th>Label covers</th></tr></thead><tbody id="rows"></tbody></table></div>
 <h3 style="margin-top:18px">CSV</h3><div class="bar"><button class="main" id="csv">Download .csv</button><button id="cc">Copy</button><span class="muted" id="ci"></span></div><pre id="cv" tabindex="0" aria-label="CSV preview"></pre>
 <h3>C array</h3><div class="bar"><button class="main" id="h">Download .h</button><button id="hc">Copy</button><span class="muted" id="hi"></span></div><pre id="hv" tabindex="0" aria-label="C array preview"></pre></div></div></div>
@@ -21,7 +21,7 @@
 <script src="../content.js"></script><script src="../assets/dsp.js"></script><script src="../assets/site.js"></script><script src="../assets/physionet-index.js"></script><script src="../assets/physionet.js"></script>
 <script>
 'use strict';
-const {$,el,download,copy,num,plot,live}=Lab,ALL=window.PHYSIONET;
+const {$,el,download,copy,num,plot,link}=Lab,ALL=window.PHYSIONET;
 // With 'Random each time', last is the segment that the previous Get segments picked.
 let last=0,random=true,db,W=[],res=null,csv='',head='',file='',run=0;
 const opt=(v,t)=>el('option',{value:v,textContent:t}),fill=(id,o)=>$(id).replaceChildren(...o);
@@ -70,13 +70,18 @@ function build(){const {segs,fs,label}=res,many=segs.length>1,col=c=>safe(c.name
   const body=s=>{const d=s.ch[j].y.slice(0,n).map(v=>t==='f'?lit(v):Math.round((v-lo)/(hi-lo||1)*top)),r=[];for(let i=0;i<n;i+=8)r.push('    '+d.slice(i,i+8).join(', '));return r.join(',\n')};
   head+=`\n// ${c.name}, ${c.unit}${t==='f'?'':`, 0..${top} maps ${lo.toPrecision(6)}..${hi.toPrecision(6)}`}\nstatic const ${t==='f'?'float':'uint16_t'} ${nm}${many?`[${U}_COUNT]`:''}[${U}_LEN] = {\n${many?segs.map(s=>'  {\n'+body(s)+'\n  }').join(',\n'):body(segs[0])}\n};\n`});
  head+='\n#endif\n';show('cv','ci',csv,file+'.csv');show('hv','hi',head,file+'.h')}
-function draw(){const s=res.segs[+$('show').value||0];$('plots').replaceChildren(...s.ch.map(()=>el('canvas',{className:'plot',style:'height:220px'})));
- s.ch.forEach((c,i)=>plot($('plots').children[i],[{x:c.y.map((_,k)=>k/res.fs),y:c.y}],{xl:'Time (s)',yl:`${c.name} (${c.unit})`}))}
-function render(){const S=res.segs,gaps=S.reduce((a,s)=>a+s.ch.reduce((b,c)=>b+c.gaps,0),0);$('result').hidden=false;$('showRow').hidden=S.length<2;
+// Each signal with its spectrum below. Hovering shows the same time, or the same frequency, in every signal.
+function draw(){const s=res.segs[+$('show').value||0],half=res.fs/2,top=+$('fm').value>0?Math.min(+$('fm').value,half):half,db=$('sc').value==='db',sig=[],sp=[];
+ $('plots').replaceChildren(...s.ch.flatMap(()=>[sig,sp].map((list,i)=>{const c=el('canvas',{className:'plot',style:`height:${i?200:220}px`});list.push(c);return c})));
+ s.ch.forEach((c,i)=>{plot(sig[i],[{x:c.y.map((_,k)=>k/res.fs),y:c.y,name:`${c.name} (${c.unit})`}],{xl:'Time (s)'});
+  const {f,a}=c.spec??=DSP.spectrum(c.y,res.fs);let m=1;for(let k=2;k<f.length&&f[k]<=top;k++)if(a[k]>a[m])m=k;const hi=20*Math.log10(Math.max(a[m],1e-15));
+  plot(sp[i],[{x:f,y:db?a.map(v=>20*Math.log10(Math.max(v,1e-15))):a,color:'--s2',name:`${c.name} spectrum, ${db?'dB, 0 dB = 1 '+c.unit:c.unit} (peak ${+f[m].toPrecision(3)} Hz)`}],{x:[0,top],...(db?{y:[hi-90,hi+6]}:{}),xl:'Frequency (Hz)'})});
+ link(sig);link(sp)}
+function render(){const S=res.segs,gaps=S.reduce((a,s)=>a+s.ch.reduce((b,c)=>b+c.gaps,0),0);$('result').hidden=$('view').hidden=false;$('showRow').hidden=S.length<2;
  fill('show',S.map((s,i)=>opt(i,`${i+1}. ${s.rec}, ${clock(s.t0)}`)));
  $('rows').replaceChildren(...S.map((s,i)=>el('tr',{},...[i+1,s.rec,clock(s.t0),s.covers].map(x=>el('td',{textContent:x})))));
  $('status').textContent=`${res.db.name}. ${res.label}. ${S.length} segment${S.length>1?'s':''}, ${S[0].ch[0].y.length} samples each at ${+res.fs.toPrecision(6)} Hz.`+(res.fewer?' No more segments match.':'')+(gaps?` ${gaps} missing samples hold the previous value.`:'');draw();build()}
-$('show').oninput=draw;$('ct').oninput=()=>{if(res)build()};
+$('show').oninput=draw;$('sc').oninput=$('fm').oninput=()=>{if(res)draw()};$('ct').oninput=()=>{if(res)build()};
 $('csv').onclick=()=>download(file+'.csv',csv,'text/csv');$('h').onclick=()=>download(file+'.h',head);$('cc').onclick=e=>copy(csv,e.target);$('hc').onclick=e=>copy(head,e.target);
 pickDb();
 </script></body></html>

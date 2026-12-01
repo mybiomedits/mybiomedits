@@ -35,7 +35,8 @@
     const raw = (b - a) / n, p = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 5, 10].find(k => k * p >= raw) * p, o = [];
     for (let i = Math.ceil(a / s - 1e-9); i * s <= b + s * 1e-9; i++) o.push(+(i * s).toPrecision(10)); return o;
   }
-  // series: [{x:[],y:[],color?}]. Long series are drawn as per-pixel min/max so peaks survive.
+  // series: [{x:[],y:[],color?,name?}]. Long series are drawn as per-pixel min/max so peaks survive. Named series get a legend.
+  // o: x and y (ranges), xl and yl (labels), vline (x value), hline (y value), cursor (x value whose readings the legend shows).
   function plot(cv, series, o = {}) {
     cv._args = [series, o];
     const W = cv.clientWidth, H = cv.clientHeight, r = devicePixelRatio || 1; if (!W) return;
@@ -55,6 +56,14 @@
     g.textAlign = 'center'; for (const t of ticks(x0, x1, Math.max(2, W / 110))) { line(X(t), T, X(t), B); g.fillText(t, Math.min(X(t), W - 16), B + 15); }
     g.textAlign = 'right'; for (const t of ticks(y0, y1, 5)) { line(L, Y(t), R, Y(t)); g.fillText(Math.abs(t) >= 1e6 ? t.toExponential(1) : t, L - 6, Y(t) + 4); }
     g.textAlign = 'center'; g.fillText(o.xl || '', (L + R) / 2, H - 7); g.textAlign = 'left'; g.fillText(o.yl || '', L, 16);
+    const val = v => isFinite(v) ? +v.toPrecision(5) : '---', inX = v => Number.isFinite(v) && v >= x0 && v <= x1, cur = inX(o.cursor) ? o.cursor : null;
+    let tx = L + (o.yl ? g.measureText(o.yl).width + 14 : 0);
+    for (const s of series) if (s.name) {
+      g.fillStyle = css(s.color || '--accent'); g.fillRect(tx, 10, 12, 4); let t = s.name;
+      if (cur !== null) { let a = 0, b = s.x.length - 1; while (b - a > 1) { const m = a + b >> 1; if (s.x[m] <= cur) a = m; else b = m; } const k = s.x[b] - cur < cur - s.x[a] ? b : a; t += ': ' + (s.x[k] === undefined || Math.abs(s.x[k] - cur) > (x1 - x0) / 50 ? '---' : val(s.y[k])); }
+      g.fillStyle = css('--fg'); g.fillText(t, tx + 17, 16); tx += g.measureText(t).width + 31;
+    }
+    if (cur !== null) { const t = 'x = ' + val(cur), w = g.measureText(t).width; if (tx + w < R) { g.fillStyle = css('--fg'); g.fillText(t, R - w, 16); } }
     g.save(); g.beginPath(); g.rect(L, T, R - L, B - T); g.clip(); g.lineWidth = 1.5; g.lineJoin = 'round';
     for (const s of series) {
       g.strokeStyle = css(s.color || '--accent'); g.beginPath(); let px = null, lo, hi, last, pen = false;
@@ -67,6 +76,20 @@
       flush(); g.stroke();
     }
     g.restore();
+    const px = v => Math.min(R, Math.max(L, X(v))), py = v => Math.min(B, Math.max(T, Y(v)));
+    g.strokeStyle = g.fillStyle = css('--fg'); g.lineWidth = 1;
+    if (inX(o.vline)) { g.setLineDash([2, 4]); line(px(o.vline), T, px(o.vline), B); }
+    if (Number.isFinite(o.hline)) { // at the edge with an arrow when the value is outside the range
+      const t = (o.hline > y1 ? '↑ ' : o.hline < y0 ? '↓ ' : '') + val(o.hline), w = g.measureText(t).width, h = py(o.hline);
+      g.setLineDash([7, 4]); line(L, h, R, h); const ty = h - T < 20 ? h + 4 : h - 20; g.fillStyle = css('--panel'); g.fillRect(R - w - 10, ty, w + 8, 16); g.fillStyle = css('--fg'); g.textAlign = 'left'; g.fillText(t, R - w - 6, ty + 12);
+    }
+    g.setLineDash([]); if (cur !== null) { g.strokeStyle = css('--muted'); line(px(cur), T, px(cur), B); }
+    cv._map = { x: p => x0 + (p - L) / (R - L) * (x1 - x0), y: p => y0 + (B - Math.min(B, Math.max(T, p))) / (B - T) * (y1 - y0), Y: py };
+  }
+  // Hovering over one of the canvases shows the readings at that x position in all of them.
+  function link(list) {
+    const at = x => list.forEach(c => { if (c._args) { c._args[1].cursor = x; plot(c, ...c._args); } });
+    for (const c of list) { c.onpointermove = e => c._map && at(c._map.x(e.offsetX)); c.onpointerleave = () => at(null); }
   }
   const redraw = () => document.querySelectorAll('canvas').forEach(c => c._args && plot(c, ...c._args));
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(redraw, 100); });
@@ -83,5 +106,5 @@
     if (!cols[0].length) throw new Error('No numeric rows found.');
     return { names: first.map((v, i) => head ? v.trim() : 'column ' + (i + 1)), cols, bad };
   }
-  window.Lab = { $, el, download, copy, num, live, plot, parseCSV, css };
+  window.Lab = { $, el, download, copy, num, live, plot, link, parseCSV, css };
 })();

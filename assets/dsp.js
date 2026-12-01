@@ -304,6 +304,24 @@ def ${n}_selftest():
     return { f, a };
   }
 
+  // Oscilloscope trigger. push(i, v) takes every row i with the trigger channel's value v.
+  // phase: off, armed, fired (collecting the rows after the trigger), stopped (single sweep done).
+  // at: the newest trigger row. shown: the trigger row of the last complete sweep. since: row of the last arming.
+  function trigger() {
+    const t = { edge: 'rising', level: NaN, hyst: 0, post: 500, single: false, phase: 'off', at: -1, shown: -1, since: 0 };
+    let below = false, above = false;
+    t.arm = i => { t.phase = 'armed'; t.since = i; below = above = false; };
+    t.push = (i, v) => {
+      if (t.phase === 'armed' && isFinite(v)) {
+        if ((t.edge !== 'falling' && below && v >= t.level) || (t.edge !== 'rising' && above && v <= t.level)) { t.phase = 'fired'; t.at = i; }
+        if (v < t.level && v <= t.level - t.hyst) below = true;
+        if (v > t.level && v >= t.level + t.hyst) above = true;
+      }
+      if (t.phase === 'fired' && i >= t.at + t.post) { t.shown = t.at; if (t.single) t.phase = 'stopped'; else t.arm(i + 1); }
+    };
+    return t;
+  }
+
   /* ---------- synthetic signals ---------- */
   function rng(seed) { let s = seed >>> 0; return () => { s = s + 0x6D2B79F5 >>> 0; let t = Math.imul(s ^ s >>> 15, s | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const bump = (t, m, s) => Math.exp(-((t - m) ** 2) / (2 * s * s));
@@ -328,5 +346,5 @@ def ${n}_selftest():
     }
     return x;
   }
-  return { butter, notch, ema, fir, movingAverage, at, stable, run, generate, ident, spectrum, synth };
+  return { butter, notch, ema, fir, movingAverage, at, stable, run, generate, ident, spectrum, trigger, synth };
 });
